@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-12T23:42:20.973Z",
+  "cmsVersion": "2026-12-12T23:43:22.924Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1368,8 +1368,8 @@ const SITE_DATA = {
       "clientName": "Yane Lima",
       "title": "Ensaio  de Natal — Yane Lima",
       "subtitle": "FORTALEZA, CEARÁ",
-      "phase": "delivery",
-      "status": "delivered",
+      "phase": "proofing",
+      "status": "awaiting_selection",
       "protectionLevel": "watermark",
       "watermarkEnabled": true,
       "passwordEnabled": true,
@@ -2489,7 +2489,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1797118921199,
+      "updatedAt": 1797118993178,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -3444,7 +3444,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1797118921199,
+      "updatedAt": 1797118993178,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -3669,7 +3669,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797118921199,
+      "updatedAt": 1797118993178,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -3771,7 +3771,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1797118921199,
+      "updatedAt": 1797118993178,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
