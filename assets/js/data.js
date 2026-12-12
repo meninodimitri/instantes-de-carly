@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-12T22:42:17.900Z",
+  "cmsVersion": "2026-12-12T23:42:20.973Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1368,8 +1368,8 @@ const SITE_DATA = {
       "clientName": "Yane Lima",
       "title": "Ensaio  de Natal — Yane Lima",
       "subtitle": "FORTALEZA, CEARÁ",
-      "phase": "proofing",
-      "status": "awaiting_selection",
+      "phase": "delivery",
+      "status": "delivered",
       "protectionLevel": "watermark",
       "watermarkEnabled": true,
       "passwordEnabled": true,
@@ -1383,7 +1383,7 @@ const SITE_DATA = {
       "allowHighResDownload": true,
       "allowWebDownload": true,
       "welcomeMessage": "Olá  Yane Lima! Escolha com carinho suas fotografias favoritas.",
-      "coverSrc": "assets/images/uploads/foto-20261212224220-01.jpg",
+      "coverSrc": "assets/images/uploads/foto-20261212224220-09.jpg",
       "coverFocal": "50% 35%",
       "design": {
         "coverStyle": "esquerda",
@@ -2489,7 +2489,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1797115337077,
+      "updatedAt": 1797118921199,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -3444,7 +3444,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1797115337077,
+      "updatedAt": 1797118921199,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -3669,7 +3669,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797115337077,
+      "updatedAt": 1797118921199,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -3771,7 +3771,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1797115337077,
+      "updatedAt": 1797118921199,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
