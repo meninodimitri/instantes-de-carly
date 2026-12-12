@@ -714,8 +714,8 @@
           if (cloudIdSet.has(a.id)) return true;
           const hasPendingBase64 = isDataUrl(a.coverSrc) || (a.photos || []).some((p) => isDataUrl(p.originalSrc));
           if (hasPendingBase64) return true;
-          const localTime = Math.max(Number(a.updatedAt) || 0, getAlbumCreatedAtMs(a));
-          return localTime > cmsVersionMs;
+          const createdMs = getAlbumCreatedAtMs(a);
+          return createdMs > cmsVersionMs;
         });
         if (root.albums.length !== beforeLen) {
           shouldPersistHealedState = true;

@@ -2074,7 +2074,7 @@
       if (found) {
         rootState.albums = rootState.albums || [];
         rootState.albums.push(found);
-        window.AlbumsStore.saveState(rootState, { silent: true });
+        window.AlbumsStore.saveState(rootState, { silent: true, fromCloudSync: true });
       }
     }
 

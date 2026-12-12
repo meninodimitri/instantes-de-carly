@@ -609,14 +609,14 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
       const cmsVerMs = Date.parse(window.SITE_DATA.cmsVersion || '') || Date.now();
       const state = await window.AlbumsStore.loadState();
 
-      // Álbum antigo (sem base64, updatedAt <= cmsVersion) ausente do SITE_DATA -> deve ser podado
+      // Álbum antigo (sem base64, createdAt <= cmsVersion, mesmo com updatedAt poluído > cmsVersion) ausente do SITE_DATA -> deve ser podado
       state.albums.push({
         id: 'alb_stale_deleted_1',
         slug: 'stale-deleted',
         clientName: 'Teste Excluído Outro PC',
         title: 'Teste Excluído',
         phase: 'proofing',
-        updatedAt: cmsVerMs - 5000,
+        updatedAt: cmsVerMs + 90000,
         createdAt: new Date(cmsVerMs - 10000).toISOString(),
         photos: [{ id: 'ph_stale_1', filename: '01.jpg', originalSrc: 'assets/images/uploads/fake.jpg' }]
       });
