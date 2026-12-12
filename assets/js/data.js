@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-11-25T15:20:03.572Z",
+  "cmsVersion": "2026-12-12T02:33:51.942Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1073,12 +1073,110 @@ const SITE_DATA = {
     "googlePlaceId": "ChIJjZQfEEERvikRuXdgNX7jr3s",
     "rating": "5.0",
     "ratingStars": "★★★★★",
-    "totalReviews": 22,
+    "totalReviews": 29,
     "badgeLabel": "Google Rating",
     "subtitle": "Avaliações reais sincronizadas automaticamente do Google Meu Negócio.",
     "googleProfileUrl": "https://www.google.com/maps/place/?q=place_id:ChIJjZQfEEERvikRuXdgNX7jr3s",
     "googleReviewFormUrl": "https://search.google.com/local/writereview?placeid=ChIJjZQfEEERvikRuXdgNX7jr3s",
     "reviews": [
+      {
+        "id": "AbFvOqnD0uz-MX2SH7gEdpW5qXm1b0cIPoHT1C4q9jeJhc2a4cT73zLoa26bEVHGrR2t4IhghfaTPw",
+        "author": "vanessa carvalho",
+        "avatarUrl": "https://lh3.googleusercontent.com/a-/ALV-UjVG4zTwQo_NjfWs2UchraEVbOVjP8lyWo0mdTQH4fXqlpc-R8DTdw=s120-c-rp-mo-ba12-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T17:08:02.635731Z",
+        "isNew": true,
+        "stars": 5,
+        "text": "Serviço de fotografia é excelente! O acolhimento junto aos registros nos deixou muito satisfeitos! Com certeza faremos outros momentos! Amamos!!!",
+        "avatarBg": "#5F9E34",
+        "avatarColor": "#FFFFFF",
+        "initials": "V"
+      },
+      {
+        "id": "AbFvOqmuw-IdcGEtzVhNqGujqwcPJufd3BTObbTrBU8MCDLXcArIZlL9CBfgxoGKFmu8YfGwhUtbEA",
+        "author": "Carlos Vandebergue",
+        "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocJHUaCL6e9D4KDJ9d19wCz2F1PfE9ORfjvg0xKgF9N42pP4TQ=s120-c-rp-mo-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T16:27:23.919253Z",
+        "isNew": true,
+        "stars": 5,
+        "text": "Magnífica",
+        "avatarBg": "#3B7293",
+        "avatarColor": "#FFFFFF",
+        "initials": "C"
+      },
+      {
+        "id": "AbFvOqlGqytqn-FWyB9nFz7mSGpDTKiWCYsnJvL98JA7Gq8YicxQBuh1xlI_mCcXDw6wb80QsQbZDw",
+        "author": "Jhessy Kaldvansvik",
+        "avatarUrl": "https://lh3.googleusercontent.com/a-/ALV-UjWC8gjbyu5WCkC4U01ph9eKgfsb_9QGKqoEMA-8ZH138ue_Ps3QVA=s120-c-rp-mo-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T16:03:46.443674Z",
+        "isNew": true,
+        "stars": 5,
+        "text": "Excelente profissional! Criativa e um olhar clínico para captura imagens.",
+        "avatarBg": "#B58324",
+        "avatarColor": "#FFFFFF",
+        "initials": "J"
+      },
+      {
+        "id": "AbFvOql3VyUdAcr5EUoyRoy6geyeRoar0hR5gYKLPk3HB164CaM8M9O8_t8ViSfPyi3XG2HPc3khxg",
+        "author": "Diana Marcia gomes Araujo da silva",
+        "avatarUrl": "https://lh3.googleusercontent.com/a-/ALV-UjVyDoo7aMrR5s-QBelyhAgi4t6f5SBLhWtPFCjYaVMEcrHe_u8tTQ=s120-c-rp-mo-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T15:59:54.788783Z",
+        "isNew": true,
+        "stars": 5,
+        "text": "Excelente profissional,comunicativa,criativa e um olhar clínico 👏 super recomendo",
+        "avatarBg": "#00897B",
+        "avatarColor": "#FFFFFF",
+        "initials": "D"
+      },
+      {
+        "id": "AbFvOqki01mmv619xdCIPVWkOxTw9oVTNQiJHfJnf29xFE77WQIdJ-haha08NTsVOU2NThA9T7mzNg",
+        "author": "Ângela Maria Lopes Da Silva",
+        "avatarUrl": "https://lh3.googleusercontent.com/a-/ALV-UjWK4ymJ0-koNolyxEBrXyw5GjuSSNqral4nJ8muaKrJmI2igrn1Ug=s120-c-rp-mo-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T15:45:01.506628Z",
+        "isNew": false,
+        "stars": 5,
+        "text": "eu amei as fotos ela é muito froficional  recomendo!!!",
+        "avatarBg": "#5C6BC0",
+        "avatarColor": "#FFFFFF",
+        "initials": "Â"
+      },
+      {
+        "id": "AbFvOqlQe4uKR09_bXNuYH-xeEpUXoOLYrbRpdHx42PkvtiAnzEeNLV1l2liw1hKtp8QEQ4tLIOIOw",
+        "author": "Aurelio Lopes",
+        "avatarUrl": "https://lh3.googleusercontent.com/a-/ALV-UjVRFkQvnEhwtSumwKfxKdM9rUNxMU2QAeQ3CBrEK4Ke3227H5In=s120-c-rp-mo-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T15:42:30.419231Z",
+        "isNew": false,
+        "stars": 5,
+        "text": "Excelente profissional,linda trabalho",
+        "avatarBg": "#8E24AA",
+        "avatarColor": "#FFFFFF",
+        "initials": "A"
+      },
+      {
+        "id": "AbFvOqkA0h6xHlGRK8gw-Vd5hGDI6TuKTUhSNO7Scb2LICN7jTRX-xWYXQT1aTgcBkOD5AEuqV4Bhw",
+        "author": "Jouve Araujo",
+        "avatarUrl": "https://lh3.googleusercontent.com/a-/ALV-UjWlC7yOyEwalaysy9DstSZpDzUTE-buGX4v38QG20yrJgiKbQ_B=s120-c-rp-mo-br100",
+        "reviewCount": "Avaliação verificada",
+        "context": "Sincronizado via Google Meu Negócio",
+        "date": "2026-11-29T15:40:17.287651Z",
+        "isNew": false,
+        "stars": 5,
+        "text": "amei as fotos, e a fotógrafa é um amor de pessoa, super atenciosa e dar dicas de pose para as fotos",
+        "avatarBg": "#5F9E34",
+        "avatarColor": "#FFFFFF",
+        "initials": "J"
+      },
       {
         "id": "AbFvOqkl5GzA8E9fWjFYs3YEWTlNEFJwtTmOXsxdYbpv069-TEn83pe29k3FdcQCDXQW04VfzB8jrA",
         "author": "Ed Guimarães",
@@ -1086,10 +1184,10 @@ const SITE_DATA = {
         "reviewCount": "Avaliação verificada",
         "context": "Sincronizado via Google Meu Negócio",
         "date": "2026-11-17T20:22:48.349433Z",
-        "isNew": true,
+        "isNew": false,
         "stars": 5,
         "text": "Profissional maravilhosa e que nos deixou super a vontade para a sessão de fotos.",
-        "avatarBg": "#5F9E34",
+        "avatarBg": "#3B7293",
         "avatarColor": "#FFFFFF",
         "initials": "E"
       },
@@ -1100,10 +1198,10 @@ const SITE_DATA = {
         "reviewCount": "Avaliação verificada",
         "context": "Sincronizado via Google Meu Negócio",
         "date": "2026-11-17T02:41:06.147480Z",
-        "isNew": true,
+        "isNew": false,
         "stars": 5,
         "text": "Super simpática, trabalho incrível !!",
-        "avatarBg": "#3B7293",
+        "avatarBg": "#B58324",
         "avatarColor": "#FFFFFF",
         "initials": "P"
       },
@@ -1114,10 +1212,10 @@ const SITE_DATA = {
         "reviewCount": "Avaliação verificada",
         "context": "Sincronizado via Google Meu Negócio",
         "date": "2026-11-16T23:51:33.441684Z",
-        "isNew": true,
+        "isNew": false,
         "stars": 5,
         "text": "Equipe muito dedicada, fotógrafa muito atenciosa e bastante criativa para criar as poses, ficando um resultado excelente. Recomendo 100%",
-        "avatarBg": "#B58324",
+        "avatarBg": "#00897B",
         "avatarColor": "#FFFFFF",
         "initials": "L"
       },
@@ -1128,10 +1226,10 @@ const SITE_DATA = {
         "reviewCount": "Avaliação verificada",
         "context": "Sincronizado via Google Meu Negócio",
         "date": "2026-11-16T23:37:54.436854Z",
-        "isNew": true,
+        "isNew": false,
         "stars": 5,
         "text": "Recomendo demais!!!",
-        "avatarBg": "#00897B",
+        "avatarBg": "#5C6BC0",
         "avatarColor": "#FFFFFF",
         "initials": "G"
       },
@@ -1145,7 +1243,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Super recomendo. Eternizando momentos.",
-        "avatarBg": "#5C6BC0",
+        "avatarBg": "#8E24AA",
         "avatarColor": "#FFFFFF",
         "initials": "S"
       },
@@ -1159,7 +1257,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Aqui foi top demais.\nAtendimento, qualidade e preço justo!!!\n👏🏻👏🏻👏🏻👏🏻👏🏻👏🏻",
-        "avatarBg": "#8E24AA",
+        "avatarBg": "#5F9E34",
         "avatarColor": "#FFFFFF",
         "initials": "M"
       },
@@ -1173,7 +1271,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Ótima experiência,super recomendo,atenciosa,proativa e bem focada já estarei novamente lhe contratando para o  próximo evento 😍💗🥰",
-        "avatarBg": "#5F9E34",
+        "avatarBg": "#3B7293",
         "avatarColor": "#FFFFFF",
         "initials": "R"
       },
@@ -1187,7 +1285,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Super recomendo!!!! Ficou eternizado memórias , grande profissional, tudo perfeito!!!!",
-        "avatarBg": "#3B7293",
+        "avatarBg": "#B58324",
         "avatarColor": "#FFFFFF",
         "initials": "J"
       },
@@ -1201,7 +1299,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Muito profissional, atenciosa e talentosa, adoro o trabalho dela.",
-        "avatarBg": "#B58324",
+        "avatarBg": "#00897B",
         "avatarColor": "#FFFFFF",
         "initials": "A"
       },
@@ -1215,7 +1313,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Muito bom! Preço justo e profissionais.",
-        "avatarBg": "#00897B",
+        "avatarBg": "#5C6BC0",
         "avatarColor": "#FFFFFF",
         "initials": "T"
       },
@@ -1229,7 +1327,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Muito bons!",
-        "avatarBg": "#5C6BC0",
+        "avatarBg": "#8E24AA",
         "avatarColor": "#FFFFFF",
         "initials": "L"
       },
@@ -1243,7 +1341,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Excelente profissional! A Carly é super atenciosa, dedicada e deixa tudo muito à vontade durante o ensaio. O resultado das fotos ficou incrível, com uma qualidade e um cuidado nos detalhes que realmente fazem diferença. Dá pra perceber que ela gosta do que faz e coloca muito carinho no trabalho. Recomendo muito o trabalho dela!",
-        "avatarBg": "#8E24AA",
+        "avatarBg": "#5F9E34",
         "avatarColor": "#FFFFFF",
         "initials": "B"
       },
@@ -1257,7 +1355,7 @@ const SITE_DATA = {
         "isNew": false,
         "stars": 5,
         "text": "Trabalho maravilhoso, atendimento super profissional.",
-        "avatarBg": "#5F9E34",
+        "avatarBg": "#3B7293",
         "avatarColor": "#FFFFFF",
         "initials": "M"
       }
@@ -1265,30 +1363,30 @@ const SITE_DATA = {
   },
   "clientAlbums": [
     {
-      "id": "alb_1795353895535",
-      "slug": "ponte-dos-ingleses-jouve",
-      "clientName": "Ponte dos Ingleses | Jouve",
-      "title": "Ensaio — Ponte dos Ingleses | Jouve",
-      "subtitle": "FORTALEZA, CEARÁ",
-      "phase": "delivery",
-      "status": "delivered",
-      "protectionLevel": "watermark_lowres",
-      "watermarkEnabled": false,
+      "id": "alb_1797042698424",
+      "slug": "yane-lima",
+      "clientName": "Yane Lima",
+      "title": "Ensaio — Yane Lima",
+      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
+      "phase": "proofing",
+      "status": "awaiting_selection",
+      "protectionLevel": "watermark",
+      "watermarkEnabled": true,
       "passwordEnabled": true,
-      "password": "2026",
+      "password": "8004",
       "pinEnabled": false,
       "downloadPin": "",
       "packageName": "Ensaio Autoral",
-      "packageIncluded": 5,
-      "extrasEnabled": false,
-      "extraPhotoPrice": 10,
+      "packageIncluded": 12,
+      "extrasEnabled": true,
+      "extraPhotoPrice": 25,
       "allowHighResDownload": true,
       "allowWebDownload": true,
-      "welcomeMessage": "Olá Jouve! Escolha com carinho suas fotografias favoritas.",
-      "coverSrc": "assets/images/uploads/foto-20261122191339-01.jpg",
-      "coverFocal": "43% 6%",
+      "welcomeMessage": "Olá, Yane Lima! Escolham com carinho suas fotografias favoritas.",
+      "coverSrc": "assets/images/uploads/foto-20261212023351-01.jpg",
+      "coverFocal": "50% 35%",
       "design": {
-        "coverStyle": "esquerda",
+        "coverStyle": "centro",
         "typography": "carly",
         "colorTheme": "amarelinho",
         "gridStyle": "vertical",
@@ -1300,166 +1398,9 @@ const SITE_DATA = {
       },
       "photos": [
         {
-          "id": "ph_1795374507621_1",
-          "filename": "IMG_9782.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-02.jpg"
-        },
-        {
-          "id": "ph_1795374507721_2",
-          "filename": "IMG_9784.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-03.jpg"
-        },
-        {
-          "id": "ph_1795374507837_3",
-          "filename": "IMG_9796.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-04.jpg"
-        },
-        {
-          "id": "ph_1795374508016_4",
-          "filename": "IMG_9798.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-05.jpg"
-        },
-        {
-          "id": "ph_1795374508173_5",
-          "filename": "IMG_9800.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-06.jpg"
-        },
-        {
-          "id": "ph_1795374508289_6",
-          "filename": "IMG_9806.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-07.jpg"
-        },
-        {
-          "id": "ph_1795374508431_7",
-          "filename": "IMG_9811.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-08.jpg"
-        },
-        {
-          "id": "ph_1795374738903_0",
-          "filename": "IMG_9776.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261122191339-09.jpg"
-        }
-      ],
-      "selectedIds": [],
-      "photoComments": {},
-      "deliveryFavorites": [],
-      "selectionLocked": true,
-      "paymentOrder": {
-        "id": "PIX-98055",
-        "method": "direct_pix",
-        "status": "pending_receipt",
-        "extraCount": 1,
-        "totalAmount": 10,
-        "createdAt": "2026-11-22T14:58:18.232Z"
-      },
-      "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1795619997464,
-      "activityLog": [
-        {
-          "at": "2026-11-22T14:58:18.232Z",
-          "type": "pix_pending",
-          "text": "Seleção recebida do cliente (6 fotos) via Pix Direto (PIX-98055)."
-        },
-        {
-          "at": "2026-11-22T13:24:55.535Z",
-          "type": "created",
-          "text": "Álbum criado no painel."
-        }
-      ],
-      "antiPrintEnabled": true,
-      "showOnlySelected": false,
-      "coverKicker": "GALERIA EM ALTA RESOLUÇÃO",
-      "coverAuthor": "Carliane Carvalho"
-    },
-    {
-      "id": "alb_1794256830543",
-      "slug": "yan-gordin",
-      "clientName": "Yan Gordin",
-      "title": "Ensaio — Yan",
-      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
-      "phase": "proofing",
-      "status": "awaiting_selection",
-      "protectionLevel": "watermark_lowres",
-      "watermarkEnabled": true,
-      "passwordEnabled": true,
-      "password": "1219",
-      "pinEnabled": false,
-      "downloadPin": "",
-      "packageName": "Ensaio Autoral",
-      "packageIncluded": 5,
-      "extrasEnabled": true,
-      "extraPhotoPrice": 1,
-      "allowHighResDownload": true,
-      "allowWebDownload": true,
-      "welcomeMessage": "Olá, Yan Gordin! Escolham com carinho suas fotografias favoritas.",
-      "coverSrc": "assets/images/uploads/foto-20261109204832-01.jpg",
-      "coverFocal": "78% 44%",
-      "design": {
-        "coverStyle": "moldura",
-        "typography": "bold",
-        "colorTheme": "iracema",
-        "gridStyle": "square",
-        "gridSpacing": "regular",
-        "gridSize": "large",
-        "gridNavStyle": "icons_only",
-        "coverLogoVisible": true,
-        "coverLogoColor": "auto"
-      },
-      "photos": [
-        {
-          "id": "ph_1794256845474_0",
-          "filename": "IMG-20260904-WA0065.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-02.jpg"
-        },
-        {
-          "id": "ph_1794256845509_1",
-          "filename": "IMG-20250519-WA0035.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-03.jpg"
-        },
-        {
-          "id": "ph_1794256845577_2",
-          "filename": "IMG-20250530-WA0102.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-04.jpg"
-        },
-        {
-          "id": "ph_1794256845618_3",
-          "filename": "IMG-20250613-WA0074.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-05.jpg"
-        },
-        {
-          "id": "ph_1794256845752_4",
-          "filename": "IMG-20250613-WA0063.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-06.jpg"
-        },
-        {
-          "id": "ph_1794256845782_5",
-          "filename": "IMG-20250613-WA0079.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-07.jpg"
-        },
-        {
-          "id": "ph_1794256845869_6",
-          "filename": "IMG-20250613-WA0073.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-08.jpg"
-        },
-        {
-          "id": "ph_1794256845907_7",
-          "filename": "IMG-20250613-WA0077.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-09.jpg"
-        },
-        {
-          "id": "ph_1794256846004_8",
-          "filename": "Gemini_Generated_Image_cn2estcn2estcn2e.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-10.jpg"
-        },
-        {
-          "id": "ph_1794256846093_9",
-          "filename": "Gemini_Generated_Image_luk4ifluk4ifluk4.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-11.jpg"
-        },
-        {
-          "id": "ph_1794256846123_10",
-          "filename": "WhatsApp Image 2026-09-09 at 21.12.32.jpeg",
-          "originalSrc": "assets/images/uploads/foto-20261109204832-12.jpg"
+          "id": "ph_1797042709235_0",
+          "filename": "image.png",
+          "originalSrc": "assets/images/uploads/foto-20261212023351-02.jpg"
         }
       ],
       "selectedIds": [],
@@ -1467,19 +1408,19 @@ const SITE_DATA = {
       "deliveryFavorites": [],
       "selectionLocked": false,
       "paymentOrder": null,
+      "createdAt": "2026-12-12T02:31:38.424Z",
+      "updatedAt": 1797042709235,
       "activityLog": [
         {
-          "at": "2026-11-09T20:40:30.544Z",
+          "at": "2026-12-12T02:31:38.424Z",
           "type": "created",
           "text": "Álbum criado no painel."
         }
       ],
       "antiPrintEnabled": true,
-      "coverKicker": "",
-      "coverAuthor": "Carliane Carvalho",
-      "createdAt": "2026-11-09T20:40:30.543Z",
       "showOnlySelected": false,
-      "updatedAt": 1795619997464
+      "coverKicker": "GALERIA OFICIAL EM ALTA RESOLUÇÃO",
+      "coverAuthor": "Carliane Carvalho"
     },
     {
       "id": "alb_1795215453271",
@@ -2423,7 +2364,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1795619997464,
+      "updatedAt": 1797042709235,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -2648,7 +2589,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1795619997464,
+      "updatedAt": 1797042709235,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -2753,7 +2694,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-16T23:57:09.245Z",
-      "updatedAt": 1795619997464,
+      "updatedAt": 1797042709235,
       "activityLog": [
         {
           "at": "2026-11-16T23:57:09.245Z",
@@ -2765,6 +2706,378 @@ const SITE_DATA = {
       "showOnlySelected": false,
       "coverKicker": "",
       "coverAuthor": "Carliane Carvalho"
+    },
+    {
+      "id": "alb_1794784967762",
+      "slug": "pqpqpqpqpqpqpq",
+      "clientName": "pqpqpqpqpqpqpq",
+      "title": "Ensaio — pqpqpqpqpqpqpq",
+      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
+      "phase": "delivery",
+      "status": "selection_paid",
+      "protectionLevel": "watermark",
+      "watermarkEnabled": true,
+      "passwordEnabled": true,
+      "password": "6710",
+      "pinEnabled": false,
+      "downloadPin": "",
+      "packageName": "Ensaio Autoral",
+      "packageIncluded": 5,
+      "extrasEnabled": true,
+      "extraPhotoPrice": 25,
+      "allowHighResDownload": true,
+      "allowWebDownload": true,
+      "welcomeMessage": "Olá, pqpqpqpqpqpqpq! Escolham com carinho suas fotografias favoritas.",
+      "coverSrc": "assets/images/uploads/foto-20261115232706-01.jpg",
+      "coverFocal": "50% 35%",
+      "design": {
+        "coverStyle": "alegria",
+        "typography": "carly",
+        "colorTheme": "amarelinho",
+        "gridStyle": "vertical",
+        "gridSpacing": "regular",
+        "gridSize": "regular",
+        "gridNavStyle": "icons_text",
+        "coverLogoVisible": true,
+        "coverLogoColor": "auto"
+      },
+      "photos": [
+        {
+          "id": "ph_1794784972955_0",
+          "filename": "Captura de tela 2026-11-13 202235.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-02.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794784972964_1",
+          "filename": "Captura de tela 2026-11-14 143312.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-03.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794784972984_2",
+          "filename": "Captura de tela 2026-11-14 155641.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-04.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794784973058_3",
+          "filename": "Captura de tela 2026-11-14 160209.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-05.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794784973066_4",
+          "filename": "Captura de tela 2026-11-14 185546.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-06.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794784973090_5",
+          "filename": "Captura de tela 2026-11-14 185943.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-07.jpg"
+        },
+        {
+          "id": "ph_1794784973114_6",
+          "filename": "Captura de tela 2026-11-14 190015.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-08.jpg"
+        },
+        {
+          "id": "ph_1794784973136_7",
+          "filename": "Captura de tela 2026-11-14 190021.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-09.jpg"
+        },
+        {
+          "id": "ph_1794784973205_8",
+          "filename": "Captura de tela 2026-11-14 191734.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-10.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794784973225_9",
+          "filename": "Captura de tela 2026-11-14 192922.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-11.jpg"
+        },
+        {
+          "id": "ph_1794784973267_10",
+          "filename": "Captura de tela 2026-11-14 194051.png",
+          "originalSrc": "assets/images/uploads/foto-20261115232706-12.jpg"
+        }
+      ],
+      "selectedIds": [
+        "ph_1794784972955_0",
+        "ph_1794784972964_1",
+        "ph_1794784972984_2",
+        "ph_1794784973058_3",
+        "ph_1794784973066_4",
+        "ph_1794784973205_8"
+      ],
+      "photoComments": {},
+      "deliveryFavorites": [],
+      "selectionLocked": true,
+      "paymentOrder": {
+        "id": "PIX-36724",
+        "method": "direct_pix",
+        "status": "approved",
+        "extraCount": 1,
+        "totalAmount": 25,
+        "createdAt": "2026-11-15T23:26:03.433Z"
+      },
+      "activityLog": [
+        {
+          "at": "2026-11-15T23:25:36.865Z",
+          "type": "pix_pending",
+          "text": "Seleção recebida do cliente (6 fotos) via Pix Direto (PIX-36724)."
+        },
+        {
+          "at": "2026-11-15T23:22:47.762Z",
+          "type": "created",
+          "text": "Álbum criado no painel."
+        }
+      ],
+      "antiPrintEnabled": true,
+      "showOnlySelected": true,
+      "coverKicker": "GALERIA OFICIAL EM ALTA RESOLUÇÃO",
+      "coverAuthor": "Carliane Carvalho",
+      "updatedAt": 1797042709235,
+      "createdAt": "2026-11-15T23:22:47.762Z"
+    },
+    {
+      "id": "alb_1795353895535",
+      "slug": "ponte-dos-ingleses-jouve",
+      "clientName": "Ponte dos Ingleses | Jouve",
+      "title": "Ensaio — Ponte dos Ingleses | Jouve",
+      "subtitle": "FORTALEZA, CEARÁ",
+      "phase": "delivery",
+      "status": "delivered",
+      "protectionLevel": "watermark_lowres",
+      "watermarkEnabled": false,
+      "passwordEnabled": true,
+      "password": "2026",
+      "pinEnabled": false,
+      "downloadPin": "",
+      "packageName": "Ensaio Autoral",
+      "packageIncluded": 5,
+      "extrasEnabled": false,
+      "extraPhotoPrice": 10,
+      "allowHighResDownload": true,
+      "allowWebDownload": true,
+      "welcomeMessage": "Olá Jouve! Escolha com carinho suas fotografias favoritas.",
+      "coverSrc": "assets/images/uploads/foto-20261122191339-01.jpg",
+      "coverFocal": "43% 6%",
+      "design": {
+        "coverStyle": "esquerda",
+        "typography": "carly",
+        "colorTheme": "amarelinho",
+        "gridStyle": "vertical",
+        "gridSpacing": "regular",
+        "gridSize": "regular",
+        "gridNavStyle": "icons_text",
+        "coverLogoVisible": true,
+        "coverLogoColor": "auto"
+      },
+      "photos": [
+        {
+          "id": "ph_1795374507621_1",
+          "filename": "IMG_9782.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-02.jpg"
+        },
+        {
+          "id": "ph_1795374507721_2",
+          "filename": "IMG_9784.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-03.jpg"
+        },
+        {
+          "id": "ph_1795374507837_3",
+          "filename": "IMG_9796.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-04.jpg"
+        },
+        {
+          "id": "ph_1795374508016_4",
+          "filename": "IMG_9798.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-05.jpg"
+        },
+        {
+          "id": "ph_1795374508173_5",
+          "filename": "IMG_9800.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-06.jpg"
+        },
+        {
+          "id": "ph_1795374508289_6",
+          "filename": "IMG_9806.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-07.jpg"
+        },
+        {
+          "id": "ph_1795374508431_7",
+          "filename": "IMG_9811.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-08.jpg"
+        },
+        {
+          "id": "ph_1795374738903_0",
+          "filename": "IMG_9776.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261122191339-09.jpg"
+        }
+      ],
+      "selectedIds": [],
+      "photoComments": {},
+      "deliveryFavorites": [],
+      "selectionLocked": true,
+      "paymentOrder": {
+        "id": "PIX-98055",
+        "method": "direct_pix",
+        "status": "pending_receipt",
+        "extraCount": 1,
+        "totalAmount": 10,
+        "createdAt": "2026-11-22T14:58:18.232Z"
+      },
+      "createdAt": "2026-11-22T13:24:55.535Z",
+      "updatedAt": 1797042709235,
+      "activityLog": [
+        {
+          "at": "2026-11-22T14:58:18.232Z",
+          "type": "pix_pending",
+          "text": "Seleção recebida do cliente (6 fotos) via Pix Direto (PIX-98055)."
+        },
+        {
+          "at": "2026-11-22T13:24:55.535Z",
+          "type": "created",
+          "text": "Álbum criado no painel."
+        }
+      ],
+      "antiPrintEnabled": true,
+      "showOnlySelected": false,
+      "coverKicker": "GALERIA EM ALTA RESOLUÇÃO",
+      "coverAuthor": "Carliane Carvalho"
+    },
+    {
+      "id": "alb_1794256830543",
+      "slug": "yan-gordin",
+      "clientName": "Yan Gordin",
+      "title": "Ensaio — Yan",
+      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
+      "phase": "proofing",
+      "status": "awaiting_selection",
+      "protectionLevel": "watermark_lowres",
+      "watermarkEnabled": true,
+      "passwordEnabled": true,
+      "password": "1219",
+      "pinEnabled": false,
+      "downloadPin": "",
+      "packageName": "Ensaio Autoral",
+      "packageIncluded": 5,
+      "extrasEnabled": true,
+      "extraPhotoPrice": 1,
+      "allowHighResDownload": true,
+      "allowWebDownload": true,
+      "welcomeMessage": "Olá, Yan Gordin! Escolham com carinho suas fotografias favoritas.",
+      "coverSrc": "assets/images/uploads/foto-20261109204832-01.jpg",
+      "coverFocal": "78% 44%",
+      "design": {
+        "coverStyle": "moldura",
+        "typography": "bold",
+        "colorTheme": "iracema",
+        "gridStyle": "square",
+        "gridSpacing": "regular",
+        "gridSize": "large",
+        "gridNavStyle": "icons_only",
+        "coverLogoVisible": true,
+        "coverLogoColor": "auto"
+      },
+      "photos": [
+        {
+          "id": "ph_1794256845474_0",
+          "filename": "IMG-20260904-WA0065.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-02.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794256845509_1",
+          "filename": "IMG-20250519-WA0035.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-03.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794256845577_2",
+          "filename": "IMG-20250530-WA0102.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-04.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794256845618_3",
+          "filename": "IMG-20250613-WA0074.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-05.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794256845752_4",
+          "filename": "IMG-20250613-WA0063.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-06.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794256845782_5",
+          "filename": "IMG-20250613-WA0079.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-07.jpg",
+          "selected": true
+        },
+        {
+          "id": "ph_1794256845869_6",
+          "filename": "IMG-20250613-WA0073.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-08.jpg"
+        },
+        {
+          "id": "ph_1794256845907_7",
+          "filename": "IMG-20250613-WA0077.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-09.jpg"
+        },
+        {
+          "id": "ph_1794256846004_8",
+          "filename": "Gemini_Generated_Image_cn2estcn2estcn2e.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-10.jpg"
+        },
+        {
+          "id": "ph_1794256846093_9",
+          "filename": "Gemini_Generated_Image_luk4ifluk4ifluk4.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-11.jpg"
+        },
+        {
+          "id": "ph_1794256846123_10",
+          "filename": "WhatsApp Image 2026-09-09 at 21.12.32.jpeg",
+          "originalSrc": "assets/images/uploads/foto-20261109204832-12.jpg"
+        }
+      ],
+      "selectedIds": [
+        "ph_1794256845474_0",
+        "ph_1794256845509_1",
+        "ph_1794256845577_2",
+        "ph_1794256845618_3",
+        "ph_1794256845752_4",
+        "ph_1794256845782_5"
+      ],
+      "photoComments": {},
+      "deliveryFavorites": [],
+      "selectionLocked": false,
+      "paymentOrder": {
+        "id": "PIX-75674",
+        "method": "direct_pix",
+        "status": "pending_receipt",
+        "extraCount": 1,
+        "totalAmount": 1,
+        "createdAt": "2026-11-23T22:22:55.560Z"
+      },
+      "activityLog": [
+        {
+          "at": "2026-11-09T20:40:30.544Z",
+          "type": "created",
+          "text": "Álbum criado no painel."
+        }
+      ],
+      "antiPrintEnabled": true,
+      "coverKicker": "",
+      "coverAuthor": "Carliane Carvalho",
+      "createdAt": "2026-11-09T20:40:30.543Z",
+      "showOnlySelected": false,
+      "updatedAt": 1797042709235
     }
   ],
   "clientWatermarkConfig": {
