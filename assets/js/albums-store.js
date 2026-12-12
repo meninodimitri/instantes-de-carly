@@ -527,6 +527,29 @@
     });
   }
 
+  function isDataUrl(val) {
+    return typeof val === 'string' && val.startsWith('data:');
+  }
+
+  function cloneAlbumLightweight(alb) {
+    if (!alb || typeof alb !== 'object') return alb;
+    return {
+      ...alb,
+      design: alb.design ? { ...alb.design } : alb.design,
+      selectedIds: Array.isArray(alb.selectedIds) ? [...alb.selectedIds] : [],
+      deliveryFavorites: Array.isArray(alb.deliveryFavorites) ? [...alb.deliveryFavorites] : [],
+      photoComments: alb.photoComments && typeof alb.photoComments === 'object' ? { ...alb.photoComments } : {},
+      payment: alb.payment ? { ...alb.payment } : alb.payment,
+      paymentOrder: alb.paymentOrder ? { ...alb.paymentOrder } : alb.paymentOrder,
+      activityLog: Array.isArray(alb.activityLog) ? alb.activityLog.map((l) => (l && typeof l === 'object' ? { ...l } : l)) : [],
+      photos: Array.isArray(alb.photos) ? alb.photos.map((p) => (p && typeof p === 'object' ? { ...p } : p)) : []
+    };
+  }
+
+  function cloneAlbumsListLightweight(list) {
+    return (Array.isArray(list) ? list : []).map(cloneAlbumLightweight);
+  }
+
   async function loadState() {
     let saved = null;
     try {
@@ -554,32 +577,33 @@
       : [];
 
     const deletedIds = new Set(Array.isArray(saved?.deletedAlbumIds) ? saved.deletedAlbumIds : []);
+    let shouldPersistHealedState = false;
     let root = saved;
     if (!root || !Array.isArray(root.albums) || root.albums.length === 0) {
       const prevDeleted = Array.isArray(root?.deletedAlbumIds) ? root.deletedAlbumIds : [];
       root = createInitialDemoState();
       if (prevDeleted.length > 0) root.deletedAlbumIds = prevDeleted;
       if (cloudAlbums.length > 0) {
-        root.albums = JSON.parse(JSON.stringify(cloudAlbums)).filter(
+        root.albums = cloneAlbumsListLightweight(cloudAlbums).filter(
           (a) => a && a.id && !a.id.startsWith('alb_demo_') && !deletedIds.has(a.id)
         );
       }
     } else {
       // Purga imediatamente qualquer álbum demo residual do cache local / IndexedDB
       root.albums = root.albums.filter((a) => a && a.id && !a.id.startsWith('alb_demo_'));
-      if (cloudAlbums.length > 0) {
-        const rawCmsVer = activeSiteData && activeSiteData.cmsVersion;
-        const cmsVersionMs = typeof rawCmsVer === 'number'
-          ? rawCmsVer
-          : (Date.parse(String(rawCmsVer || '')) || 0);
+      const rawCmsVer = activeSiteData && activeSiteData.cmsVersion;
+      const cmsVersionMs = typeof rawCmsVer === 'number'
+        ? rawCmsVer
+        : (Date.parse(String(rawCmsVer || '')) || 0);
 
+      if (cloudAlbums.length > 0) {
         // Mescla álbuns centrais do SITE_DATA preservando edições locais mais recentes do Admin
         cloudAlbums.forEach((cAlb) => {
           if (cAlb.id && cAlb.id.startsWith('alb_demo_')) return;
           if (cAlb.id && deletedIds.has(cAlb.id)) return;
           const existingIdx = root.albums.findIndex((a) => a.id === cAlb.id || (cAlb.slug && a.slug === cAlb.slug));
           if (existingIdx === -1) {
-            root.albums.push(JSON.parse(JSON.stringify(cAlb)));
+            root.albums.push(cloneAlbumLightweight(cAlb));
           } else {
             const localAlb = root.albums[existingIdx];
 
@@ -587,7 +611,7 @@
             if (localAlb.id && cAlb.id && localAlb.id !== cAlb.id) {
               const localTime = Math.max(Number(localAlb.updatedAt) || 0, getAlbumCreatedAtMs(localAlb));
               const cloudTime = Math.max(Number(cAlb.updatedAt) || 0, getAlbumCreatedAtMs(cAlb), cmsVersionMs);
-              root.albums[existingIdx] = JSON.parse(JSON.stringify(localTime >= cloudTime ? localAlb : cAlb));
+              root.albums[existingIdx] = cloneAlbumLightweight(localTime >= cloudTime ? localAlb : cAlb);
               return;
             }
 
@@ -595,8 +619,39 @@
             const cloudAdminUpdated = Math.max(Number(cAlb.updatedAt) || 0, cmsVersionMs);
             const localHasNewerConfig = localAdminUpdated > cloudAdminUpdated;
 
-            const merged = JSON.parse(JSON.stringify(localHasNewerConfig ? localAlb : cAlb));
+            const merged = cloneAlbumLightweight(localHasNewerConfig ? localAlb : cAlb);
             const secondary = localHasNewerConfig ? cAlb : localAlb;
+
+            // Auto-cura: substitui fotos/capa ainda presas em base64 local pelas URLs já publicadas na nuvem
+            const cloudPhotoById = new Map();
+            if (Array.isArray(cAlb.photos)) {
+              cAlb.photos.forEach((cp) => {
+                if (cp && cp.id) cloudPhotoById.set(cp.id, cp);
+              });
+            }
+            const prevCoverSrc = merged.coverSrc;
+            if (Array.isArray(merged.photos)) {
+              merged.photos.forEach((mp) => {
+                if (!mp || !isDataUrl(mp.originalSrc) || !cloudPhotoById.has(mp.id)) return;
+                const cp = cloudPhotoById.get(mp.id);
+                if (cp && cp.originalSrc && !isDataUrl(cp.originalSrc)) {
+                  if (prevCoverSrc === mp.originalSrc) {
+                    merged.coverSrc = cp.originalSrc;
+                  }
+                  mp.originalSrc = cp.originalSrc;
+                  shouldPersistHealedState = true;
+                }
+              });
+            }
+            if (
+              isDataUrl(merged.coverSrc) &&
+              cAlb.coverSrc &&
+              !isDataUrl(cAlb.coverSrc) &&
+              (merged.photos || []).every((p) => !isDataUrl(p.originalSrc))
+            ) {
+              merged.coverSrc = cAlb.coverSrc;
+              shouldPersistHealedState = true;
+            }
 
             // Mescla metadados de fotos (selected / clientNote) sem perder alterações de capa/design
             if (Array.isArray(secondary.photos) && Array.isArray(merged.photos)) {
@@ -649,6 +704,23 @@
           }
         });
       }
+
+      // Remove do cache local álbuns excluídos em outro PC quando a nuvem for mais nova (e não houver upload pendente local)
+      if (activeSiteData && Array.isArray(activeSiteData.clientAlbums) && cmsVersionMs > 0) {
+        const cloudIdSet = new Set(cloudAlbums.map((a) => a && a.id).filter(Boolean));
+        const beforeLen = root.albums.length;
+        root.albums = root.albums.filter((a) => {
+          if (!a || !a.id) return false;
+          if (cloudIdSet.has(a.id)) return true;
+          const hasPendingBase64 = isDataUrl(a.coverSrc) || (a.photos || []).some((p) => isDataUrl(p.originalSrc));
+          if (hasPendingBase64) return true;
+          const localTime = Math.max(Number(a.updatedAt) || 0, getAlbumCreatedAtMs(a));
+          return localTime > cmsVersionMs;
+        });
+        if (root.albums.length !== beforeLen) {
+          shouldPersistHealedState = true;
+        }
+      }
     }
 
     // Sincronização inteligente de watermarkConfig:
@@ -681,6 +753,9 @@
       root.paymentConfig = createInitialDemoState().paymentConfig;
     }
     root.albums.forEach(normalizeAlbum);
+    if (shouldPersistHealedState) {
+      await saveState(root, { silent: true, fromCloudSync: true }).catch(() => {});
+    }
     return root;
   }
 
@@ -714,7 +789,7 @@
         }
       });
       if (typeof window !== 'undefined' && window.SITE_DATA) {
-        window.SITE_DATA.clientAlbums = JSON.parse(JSON.stringify(nextState.albums));
+        window.SITE_DATA.clientAlbums = cloneAlbumsListLightweight(nextState.albums);
       }
     }
     try {

@@ -560,4 +560,162 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
     await expect(page.locator('#panel-albums')).not.toContainText(oldDeletedComment);
   });
 
+  test('11. Auto-cura base64 preso no IndexedDB quando a foto já foi publicada na nuvem', async ({ page }) => {
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(300);
+
+    const expectedUrl = await page.evaluate(async () => {
+      const targetAlb = window.SITE_DATA.clientAlbums[0];
+      const firstPhoto = targetAlb.photos[0];
+      const cmsVerMs = Date.parse(window.SITE_DATA.cmsVersion || '') || Date.now();
+      const fakeBase64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA==';
+
+      const seededState = await window.AlbumsStore.loadState();
+      const localAlb = seededState.albums.find((a) => a.id === targetAlb.id);
+      localAlb.coverSrc = fakeBase64;
+      localAlb.photos[0].originalSrc = fakeBase64;
+      // Simula digitação pós-publicação tornando updatedAt local maior que cmsVersion da nuvem
+      await window.AlbumsStore.saveState(seededState, {
+        updatedAtOverride: cmsVerMs + 60000,
+        silent: true
+      });
+      return firstPhoto.originalSrc;
+    });
+
+    // Simula F5 no navegador: SITE_DATA volta limpo da nuvem, enquanto IndexedDB ainda tem base64
+    await page.reload();
+    await page.waitForTimeout(400);
+
+    const healed = await page.evaluate(async () => {
+      const targetAlb = window.SITE_DATA.clientAlbums[0];
+      const reloaded = await window.AlbumsStore.loadState();
+      const healedAlb = reloaded.albums.find((a) => a.id === targetAlb.id);
+      return {
+        actualPhotoSrc: healedAlb.photos[0].originalSrc,
+        actualCoverSrc: healedAlb.coverSrc
+      };
+    });
+
+    expect(healed.actualPhotoSrc).toBe(expectedUrl);
+    expect(healed.actualPhotoSrc.startsWith('data:')).toBe(false);
+    expect(healed.actualCoverSrc.startsWith('data:')).toBe(false);
+  });
+
+  test('12. Remove álbuns antigos excluídos em outro PC e preserva álbuns locais novos', async ({ page }) => {
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(300);
+
+    const result = await page.evaluate(async () => {
+      const cmsVerMs = Date.parse(window.SITE_DATA.cmsVersion || '') || Date.now();
+      const state = await window.AlbumsStore.loadState();
+
+      // Álbum antigo (sem base64, updatedAt <= cmsVersion) ausente do SITE_DATA -> deve ser podado
+      state.albums.push({
+        id: 'alb_stale_deleted_1',
+        slug: 'stale-deleted',
+        clientName: 'Teste Excluído Outro PC',
+        title: 'Teste Excluído',
+        phase: 'proofing',
+        updatedAt: cmsVerMs - 5000,
+        createdAt: new Date(cmsVerMs - 10000).toISOString(),
+        photos: [{ id: 'ph_stale_1', filename: '01.jpg', originalSrc: 'assets/images/uploads/fake.jpg' }]
+      });
+
+      // Álbum novo local ainda não publicado (updatedAt > cmsVersion) -> deve permanecer
+      state.albums.push({
+        id: 'alb_brand_new_local_1',
+        slug: 'brand-new-local',
+        clientName: 'Novo Rascunho Local',
+        title: 'Novo Rascunho',
+        phase: 'proofing',
+        updatedAt: cmsVerMs + 60000,
+        createdAt: new Date(cmsVerMs + 60000).toISOString(),
+        photos: []
+      });
+
+      // Grava direto no IndexedDB preservando updatedAt antigo do álbum podado
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open('instantes_carly_albums_db_v2', 1);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('albums_state', 'readwrite');
+        tx.objectStore('albums_state').put(state, 'studio_albums_root');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+
+      const synced = await window.AlbumsStore.loadState();
+      return {
+        hasStale: synced.albums.some((a) => a.id === 'alb_stale_deleted_1'),
+        hasBrandNew: synced.albums.some((a) => a.id === 'alb_brand_new_local_1')
+      };
+    });
+
+    expect(result.hasStale).toBe(false);
+    expect(result.hasBrandNew).toBe(true);
+  });
+
+  test('13. Digitação em Pacote & Senhas atualiza preview sem reconstruir a grade e applyPublishedState limpa base64', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 860 });
+    await page.route('**/api/selection**', async route => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, selections: [] }) });
+    });
+    await page.route('**/api/payments**', async route => {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, payments: [] }) });
+    });
+
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(400);
+    const btnLocal = page.locator('#btn-enter-local');
+    if (await btnLocal.isVisible()) await btnLocal.click();
+
+    await page.locator('#tab-btn-albums').click();
+    await page.waitForTimeout(300);
+    await page.locator('.sidebar-album-item[data-sidebar-album-id]').first().click();
+    await page.waitForTimeout(500);
+
+    // Garante que estamos na Fase 2 (ou com preview carregado com grade) e na sub-aba Pacote & Senhas
+    await page.locator('[data-alb-subtab="settings"]').click();
+    await page.waitForTimeout(500);
+
+    const iframeEl = page.locator('#cms-preview-iframe');
+    const frame = page.frameLocator('#cms-preview-iframe');
+    await expect(frame.locator('.masonry-tile').first()).toBeVisible({ timeout: 10000 });
+
+    // Marca o nó DOM da primeira miniatura para comprovar que não foi destruído durante a digitação
+    const markerSet = await iframeEl.evaluate((ifr) => {
+      const tile = ifr.contentDocument?.querySelector('.masonry-tile');
+      if (!tile) return false;
+      tile.__keepAliveMarker = 'survived-live-typing';
+      return true;
+    });
+    expect(markerSet).toBe(true);
+
+    const titleInput = page.locator('#alb-in-title');
+    await titleInput.fill('Ensaio Sem Travamento 2026');
+    await page.waitForTimeout(250);
+
+    await expect(frame.locator('#delivery-hero-title')).toHaveText('Ensaio Sem Travamento 2026');
+
+    const markerSurvived = await iframeEl.evaluate((ifr) => {
+      const tile = ifr.contentDocument?.querySelector('.masonry-tile');
+      return tile?.__keepAliveMarker === 'survived-live-typing';
+    });
+    expect(markerSurvived).toBe(true);
+
+    // Testa AlbumsAdmin.applyPublishedState atualizando a memória ativa com URLs limpas
+    const cleanedInMemory = await page.evaluate(async () => {
+      const st = window.AlbumsAdmin.getState();
+      const alb = st.albums[0];
+      const cleanCopy = JSON.parse(JSON.stringify(st.albums));
+      cleanCopy[0].photos[0].originalSrc = 'assets/images/uploads/clean-after-publish.jpg';
+      alb.photos[0].originalSrc = 'data:image/jpeg;base64,/9j/dirty';
+      await window.AlbumsAdmin.applyPublishedState(cleanCopy, st.watermarkConfig, st.paymentConfig, Date.now());
+      return window.AlbumsAdmin.getState().albums[0].photos[0].originalSrc;
+    });
+    expect(cleanedInMemory).toBe('assets/images/uploads/clean-after-publish.jpg');
+  });
+
 });

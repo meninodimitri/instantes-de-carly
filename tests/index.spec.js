@@ -107,13 +107,14 @@ test.describe('1. Site Principal (index.html)', () => {
     expect(maskedValue).toContain('-');
   });
 
-  test('Avaliações Google: exibe 22 avaliações e os relatos mais recentes', async ({ page }) => {
+  test('Avaliações Google: exibe avaliações reais e os relatos mais recentes', async ({ page }) => {
     await page.goto(`${BASE_URL}/index.html`);
     await page.locator('#avaliacoes').scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
 
-    await expect(page.locator('#g-badge-count-label')).toContainText('22');
-    await expect(page.locator('#google-sync-badge')).toContainText('22');
+    const expectedReviews = await page.evaluate(() => String(window.SITE_DATA?.googleReviews?.totalReviews || 22));
+    await expect(page.locator('#g-badge-count-label')).toContainText(expectedReviews);
+    await expect(page.locator('#google-sync-badge')).toContainText(expectedReviews);
     const track = page.locator('#reviews-track');
     await expect(track).toContainText('Ed Guimarães');
     await expect(track).toContainText('Paulo Victor Serafim');

@@ -338,6 +338,12 @@ function markDirtyAndSync(immediate = false, scope = null) {
   }
 }
 
+window.markAdminTabDirty = function (scope) {
+  isDirty = true;
+  if (scope) dirtyScopes.add(scope);
+  updateStatusUI();
+};
+
 function scrollPreviewTo(selector) {
   sendToPreviewIframe({
     type: 'CMS_SCROLL_TO',
@@ -3225,9 +3231,9 @@ async function handleMainPublishClick() {
 
     // Sincroniza álbuns e configurações globais de clientes com o payload oficial do site antes de publicar
     try {
-      const albState = (typeof albumsState !== 'undefined' && albumsState) 
-        ? albumsState 
-        : (window.AlbumsStore && typeof window.AlbumsStore.loadState === 'function' ? await window.AlbumsStore.loadState() : null);
+      const albState = (window.AlbumsAdmin && typeof window.AlbumsAdmin.getState === 'function' && window.AlbumsAdmin.getState())
+        || (typeof albumsState !== 'undefined' && albumsState)
+        || (window.AlbumsStore && typeof window.AlbumsStore.loadState === 'function' ? await window.AlbumsStore.loadState() : null);
       if (albState) {
         if (Array.isArray(albState.albums)) {
           cmsData.clientAlbums = albState.albums;
@@ -3259,20 +3265,28 @@ async function handleMainPublishClick() {
       if (!isLocalhost && result && result.cleanPayload) {
         cmsData = result.cleanPayload;
         await writeCmsSnapshot('draft_working', cmsData);
-        if (window.AlbumsStore && typeof window.AlbumsStore.saveState === 'function') {
-          try {
+        await writeCmsSnapshot('local_published', cmsData);
+        const publishedVerMs = Date.parse(cmsData.cmsVersion) || Date.now();
+        try {
+          if (window.AlbumsAdmin && typeof window.AlbumsAdmin.applyPublishedState === 'function') {
+            await window.AlbumsAdmin.applyPublishedState(
+              result.cleanPayload.clientAlbums,
+              result.cleanPayload.clientWatermarkConfig,
+              result.cleanPayload.clientPaymentConfig,
+              publishedVerMs
+            );
+          } else if (window.AlbumsStore && typeof window.AlbumsStore.saveState === 'function') {
             const albState = await window.AlbumsStore.loadState();
             if (result.cleanPayload.clientAlbums) albState.albums = result.cleanPayload.clientAlbums;
             if (result.cleanPayload.clientWatermarkConfig) albState.watermarkConfig = result.cleanPayload.clientWatermarkConfig;
             if (result.cleanPayload.clientPaymentConfig) albState.paymentConfig = result.cleanPayload.clientPaymentConfig;
             await window.AlbumsStore.saveState(albState, {
-              updatedAtOverride: Date.parse(cmsData.cmsVersion) || Date.now()
+              updatedAtOverride: publishedVerMs,
+              silent: true
             });
-            if (typeof renderAlbumsAdminPanel === 'function') {
-              renderAlbumsAdminPanel();
-            }
-          } catch (_) {}
-        }
+          }
+        } catch (_) {}
+        renderAllPanels();
       }
       isDirty = false;
       loadedBaseCmsVersion = cmsData.cmsVersion || loadedBaseCmsVersion;

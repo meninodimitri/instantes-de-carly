@@ -239,7 +239,8 @@ test.describe('2. Painel Administrativo Visual (admin.html)', () => {
     await page.waitForTimeout(250);
 
     await expect(page.locator('#btn-sync-google-reviews')).toBeVisible();
-    await expect(page.locator('#f-gr-total')).toHaveValue('22');
+    const expectedReviews = await page.evaluate(() => String(window.SITE_DATA?.googleReviews?.totalReviews || 22));
+    await expect(page.locator('#f-gr-total')).toHaveValue(expectedReviews);
 
     await page.locator('#btn-add-manual-review').click();
     await page.waitForTimeout(200);

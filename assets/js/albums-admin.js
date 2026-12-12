@@ -1494,7 +1494,7 @@
       cmsData.clientAlbums = albumsState.albums;
       cmsData.clientWatermarkConfig = albumsState.watermarkConfig;
       cmsData.clientPaymentConfig = albumsState.paymentConfig;
-      if (typeof markDirty === 'function') markDirty();
+      if (typeof window.markAdminTabDirty === 'function') window.markAdminTabDirty('albums');
     }
   }
 
@@ -1520,12 +1520,13 @@
     if (!panel) return;
 
     let liveSaveTimer = null;
+    let livePreviewTimer = null;
     const debouncedSaveState = () => {
       clearTimeout(liveSaveTimer);
       liveSaveTimer = setTimeout(async () => {
-        await window.AlbumsStore.saveState(albumsState);
+        await window.AlbumsStore.saveState(albumsState, { silent: true });
         syncAdminStateDirty();
-      }, 350);
+      }, 1200);
     };
 
     const flushTextMetaInputs = () => {
@@ -1565,19 +1566,73 @@
       }
     };
 
-    const broadcastLiveAlbum = () => {
-      flushTextMetaInputs();
-      const iframe = document.getElementById('cms-preview-iframe');
-      if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({
-          type: 'ALBUM_LIVE_UPDATE',
-          album: JSON.parse(JSON.stringify(activeAlbum))
-        }, '*');
+    const buildLiveAlbumPayload = (album, includePhotos, includeCover) => {
+      const payload = {
+        id: album.id,
+        slug: album.slug,
+        clientName: album.clientName,
+        title: album.title,
+        subtitle: album.subtitle,
+        coverKicker: album.coverKicker,
+        coverAuthor: album.coverAuthor,
+        coverFocal: album.coverFocal,
+        packageName: album.packageName,
+        packageIncluded: album.packageIncluded,
+        welcomeMessage: album.welcomeMessage,
+        extraPhotoPrice: album.extraPhotoPrice,
+        extrasEnabled: album.extrasEnabled,
+        password: album.password,
+        passwordEnabled: album.passwordEnabled,
+        downloadPin: album.downloadPin,
+        pinEnabled: album.pinEnabled,
+        phase: album.phase,
+        status: album.status,
+        showOnlySelected: album.showOnlySelected,
+        protectionLevel: album.protectionLevel,
+        watermarkEnabled: album.watermarkEnabled,
+        design: album.design ? { ...album.design } : undefined
+      };
+      if (includeCover) {
+        payload.coverSrc = album.coverSrc;
       }
-      debouncedSaveState();
+      if (includePhotos) {
+        payload.photos = (album.photos || []).map((p) => ({ ...p }));
+        payload.selectedIds = [...(album.selectedIds || [])];
+      }
+      return payload;
     };
 
-    // Ouvintes de digitação em tempo real em todos os campos de texto do álbum (0ms de atraso visual)
+    const broadcastLiveAlbum = (opts = {}) => {
+      const {
+        includePhotos = false,
+        includeCover = false,
+        immediate = false,
+        skipSave = false
+      } = opts || {};
+      flushTextMetaInputs();
+      const sendNow = () => {
+        const iframe = document.getElementById('cms-preview-iframe');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({
+            type: 'ALBUM_LIVE_UPDATE',
+            album: buildLiveAlbumPayload(activeAlbum, includePhotos, includeCover),
+            metaOnly: !includePhotos && !includeCover,
+            redrawGrid: Boolean(includePhotos)
+          }, '*');
+        }
+      };
+      clearTimeout(livePreviewTimer);
+      if (immediate) {
+        sendNow();
+      } else {
+        livePreviewTimer = setTimeout(sendNow, 90);
+      }
+      if (!skipSave) {
+        debouncedSaveState();
+      }
+    };
+
+    // Ouvintes de digitação em tempo real em todos os campos de texto do álbum (payload leve, sem clonar fotos)
     [
       'alb-in-client', 'alb-in-slug', 'alb-in-title', 'alb-in-sub',
       'alb-in-kicker', 'alb-in-author', 'alb-in-pkgname', 'alb-in-included',
@@ -1585,8 +1640,8 @@
     ].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
-        el.addEventListener('input', broadcastLiveAlbum);
-        el.addEventListener('change', broadcastLiveAlbum);
+        el.addEventListener('input', () => broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: false }));
+        el.addEventListener('change', () => broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: true }));
       }
     });
 
@@ -1742,7 +1797,7 @@
         const ph = (activeAlbum.photos || []).find((p) => p.id === pid);
         if (ph) {
           activeAlbum.coverSrc = ph.originalSrc;
-          broadcastLiveAlbum();
+          broadcastLiveAlbum({ includePhotos: false, includeCover: true, immediate: true, skipSave: true });
           await window.AlbumsStore.saveState(albumsState);
           syncAdminStateDirty();
           renderAlbumsAdminPanel();
@@ -1762,7 +1817,7 @@
         activeAlbum.coverSrc = activeAlbum.photos[0]?.originalSrc || '';
       }
       await window.AlbumsStore.saveState(albumsState);
-      broadcastLiveAlbum();
+      broadcastLiveAlbum({ includePhotos: true, includeCover: true, immediate: true, skipSave: true });
       syncAdminStateDirty();
       renderAlbumsAdminPanel();
       notifyAdminToast('Fotografia removida do álbum.');
@@ -1771,7 +1826,7 @@
     const setOnlySelectedFilter = async (nextVal) => {
       activeAlbum.showOnlySelected = Boolean(nextVal);
       await window.AlbumsStore.saveState(albumsState);
-      broadcastLiveAlbum();
+      broadcastLiveAlbum({ includePhotos: true, includeCover: false, immediate: true, skipSave: true });
       syncAdminStateDirty();
       renderAlbumsAdminPanel();
       notifyAdminToast(
@@ -1864,7 +1919,7 @@
 
     const saveDesignNow = async (notifyMsg = null) => {
       clearTimeout(liveSaveTimer);
-      broadcastLiveAlbum();
+      broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: true, skipSave: true });
       clearTimeout(liveSaveTimer);
       await window.AlbumsStore.saveState(albumsState);
       syncAdminStateDirty();
@@ -2381,4 +2436,25 @@
       renderAlbumsAdminPanel();
     });
   });
+
+  window.AlbumsAdmin = {
+    getState: () => albumsState,
+    applyPublishedState: async (cleanAlbums, cleanWatermark, cleanPayment, cmsVersionMs) => {
+      if (!albumsState) {
+        albumsState = await window.AlbumsStore.loadState();
+      }
+      if (Array.isArray(cleanAlbums)) albumsState.albums = cleanAlbums;
+      if (cleanWatermark) albumsState.watermarkConfig = cleanWatermark;
+      if (cleanPayment) albumsState.paymentConfig = cleanPayment;
+      await window.AlbumsStore.saveState(albumsState, {
+        updatedAtOverride: cmsVersionMs || Date.now(),
+        silent: true
+      });
+      if (selectedAlbumId && !albumsState.albums.some((a) => a.id === selectedAlbumId)) {
+        selectedAlbumId = albumsState.albums[0]?.id || null;
+      }
+      renderAlbumsAdminPanel();
+      syncPreviewIframeForAlbums();
+    }
+  };
 })();

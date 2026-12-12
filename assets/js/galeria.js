@@ -677,12 +677,16 @@
     const brand = window.AlbumsStore.getBrandDefaults();
     const cover = album.coverSrc || album.photos?.[0]?.originalSrc || brand.profilePhoto;
     if (els.deliveryHeroImg) {
-      els.deliveryHeroImg.src = cover;
+      if (els.deliveryHeroImg.getAttribute('src') !== cover) {
+        els.deliveryHeroImg.src = cover;
+      }
       els.deliveryHeroImg.alt = album.title || album.clientName || 'Capa do ensaio';
       els.deliveryHeroImg.style.objectPosition = album.coverFocal || '50% 36%';
     }
     if (els.joyCutoutImg) {
-      els.joyCutoutImg.src = cover;
+      if (els.joyCutoutImg.getAttribute('src') !== cover) {
+        els.joyCutoutImg.src = cover;
+      }
       els.joyCutoutImg.style.objectPosition = album.coverFocal || '50% 36%';
     }
     const kText = (album.coverKicker !== undefined ? album.coverKicker : 'GALERIA OFICIAL EM ALTA RESOLUÇÃO').trim();
@@ -2000,6 +2004,12 @@
       const alb = event.data.album;
       if (!alb) return;
       if (!currentAlbum) currentAlbum = alb;
+      const prevPhase = currentAlbum.phase;
+      const prevShowOnly = currentAlbum.showOnlySelected;
+      const prevProtection = currentAlbum.protectionLevel;
+      const prevPkgIncluded = currentAlbum.packageIncluded;
+      const prevExtraPrice = currentAlbum.extraPhotoPrice;
+      const prevExtrasEnabled = currentAlbum.extrasEnabled;
       Object.assign(currentAlbum, alb);
       const isInsideIframe = window.self !== window.top;
       const isProof = currentAlbum.phase === 'proofing';
@@ -2020,7 +2030,19 @@
         updateProofingChrome(currentAlbum);
       }
       renderFilterTabs(currentAlbum);
-      renderMasonryWall(currentAlbum);
+      const shouldRedrawGrid = Boolean(event.data.redrawGrid)
+        || event.data.metaOnly !== true
+        || prevPhase !== currentAlbum.phase
+        || prevShowOnly !== currentAlbum.showOnlySelected
+        || prevProtection !== currentAlbum.protectionLevel
+        || (isProof && (
+          prevPkgIncluded !== currentAlbum.packageIncluded
+          || prevExtraPrice !== currentAlbum.extraPhotoPrice
+          || prevExtrasEnabled !== currentAlbum.extrasEnabled
+        ));
+      if (shouldRedrawGrid) {
+        renderMasonryWall(currentAlbum);
+      }
     });
 
     if (!initialSlug) {
