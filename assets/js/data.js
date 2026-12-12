@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-12T02:33:51.942Z",
+  "cmsVersion": "2026-12-12T02:35:21.113Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1363,66 +1363,6 @@ const SITE_DATA = {
   },
   "clientAlbums": [
     {
-      "id": "alb_1797042698424",
-      "slug": "yane-lima",
-      "clientName": "Yane Lima",
-      "title": "Ensaio — Yane Lima",
-      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
-      "phase": "proofing",
-      "status": "awaiting_selection",
-      "protectionLevel": "watermark",
-      "watermarkEnabled": true,
-      "passwordEnabled": true,
-      "password": "8004",
-      "pinEnabled": false,
-      "downloadPin": "",
-      "packageName": "Ensaio Autoral",
-      "packageIncluded": 12,
-      "extrasEnabled": true,
-      "extraPhotoPrice": 25,
-      "allowHighResDownload": true,
-      "allowWebDownload": true,
-      "welcomeMessage": "Olá, Yane Lima! Escolham com carinho suas fotografias favoritas.",
-      "coverSrc": "assets/images/uploads/foto-20261212023351-01.jpg",
-      "coverFocal": "50% 35%",
-      "design": {
-        "coverStyle": "centro",
-        "typography": "carly",
-        "colorTheme": "amarelinho",
-        "gridStyle": "vertical",
-        "gridSpacing": "regular",
-        "gridSize": "regular",
-        "gridNavStyle": "icons_text",
-        "coverLogoVisible": true,
-        "coverLogoColor": "auto"
-      },
-      "photos": [
-        {
-          "id": "ph_1797042709235_0",
-          "filename": "image.png",
-          "originalSrc": "assets/images/uploads/foto-20261212023351-02.jpg"
-        }
-      ],
-      "selectedIds": [],
-      "photoComments": {},
-      "deliveryFavorites": [],
-      "selectionLocked": false,
-      "paymentOrder": null,
-      "createdAt": "2026-12-12T02:31:38.424Z",
-      "updatedAt": 1797042709235,
-      "activityLog": [
-        {
-          "at": "2026-12-12T02:31:38.424Z",
-          "type": "created",
-          "text": "Álbum criado no painel."
-        }
-      ],
-      "antiPrintEnabled": true,
-      "showOnlySelected": false,
-      "coverKicker": "GALERIA OFICIAL EM ALTA RESOLUÇÃO",
-      "coverAuthor": "Carliane Carvalho"
-    },
-    {
       "id": "alb_1795215453271",
       "slug": "fabricia-silva",
       "clientName": "Fabricia Silva",
@@ -2364,7 +2304,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1797042709235,
+      "updatedAt": 1797042919661,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -2589,7 +2529,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797042709235,
+      "updatedAt": 1797042919661,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -2694,7 +2634,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-16T23:57:09.245Z",
-      "updatedAt": 1797042709235,
+      "updatedAt": 1797042919661,
       "activityLog": [
         {
           "at": "2026-11-16T23:57:09.245Z",
@@ -2839,7 +2779,7 @@ const SITE_DATA = {
       "showOnlySelected": true,
       "coverKicker": "GALERIA OFICIAL EM ALTA RESOLUÇÃO",
       "coverAuthor": "Carliane Carvalho",
-      "updatedAt": 1797042709235,
+      "updatedAt": 1797042919661,
       "createdAt": "2026-11-15T23:22:47.762Z"
     },
     {
@@ -2931,7 +2871,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1797042709235,
+      "updatedAt": 1797042919661,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
@@ -3077,7 +3017,7 @@ const SITE_DATA = {
       "coverAuthor": "Carliane Carvalho",
       "createdAt": "2026-11-09T20:40:30.543Z",
       "showOnlySelected": false,
-      "updatedAt": 1797042709235
+      "updatedAt": 1797042919661
     }
   ],
   "clientWatermarkConfig": {
