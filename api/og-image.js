@@ -1,5 +1,3 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import sharp from 'sharp';
 
 const TARGET_W = 1200;
@@ -56,23 +54,19 @@ export default async function handler(req, res) {
   }
 
   let inputBuffer = null;
-  const localPath = path.join(process.cwd(), safeSrc);
-
-  try {
-    inputBuffer = await fs.readFile(localPath);
-  } catch (_) {
-    const host = req.headers['x-forwarded-host'] || req.headers.host;
-    if (host) {
-      const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
-      const encodedPath = safeSrc.split('/').map((seg) => encodeURIComponent(seg)).join('/');
-      try {
-        const remoteRes = await fetch(`${proto}://${host}/${encodedPath}`);
-        if (remoteRes.ok) {
-          const arrBuf = await remoteRes.arrayBuffer();
-          inputBuffer = Buffer.from(arrBuf);
-        }
-      } catch (__) {}
-    }
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  if (host) {
+    const isLocalHost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(String(host).trim());
+    const defaultProto = isLocalHost ? 'http' : 'https';
+    const proto = String(req.headers['x-forwarded-proto'] || defaultProto).split(',')[0].trim() || defaultProto;
+    const encodedPath = safeSrc.split('/').map((seg) => encodeURIComponent(seg)).join('/');
+    try {
+      const remoteRes = await fetch(`${proto}://${host}/${encodedPath}`);
+      if (remoteRes.ok) {
+        const arrBuf = await remoteRes.arrayBuffer();
+        inputBuffer = Buffer.from(arrBuf);
+      }
+    } catch (_) {}
   }
 
   if (!inputBuffer || !inputBuffer.length) {

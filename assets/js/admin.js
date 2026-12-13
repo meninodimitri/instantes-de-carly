@@ -2916,7 +2916,92 @@ async function fetchRemoteSiteDataAtCommit(repo, commitSha, token) {
   }
 }
 
-async function publishToGitHubAtomic(ghCfg) {
+async function githubFetchWithRetry(url, options = {}, opts = {}) {
+  const retries = typeof opts.retries === 'number' ? opts.retries : 4;
+  const timeoutMs = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : 45000;
+  const backoffMs = [1500, 3000, 6000, 12000];
+  let lastError = null;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      clearTimeout(timer);
+      if ((res.status === 403 || res.status === 429 || res.status >= 500) && attempt < retries) {
+        const retryAfterSec = Number(res.headers.get('retry-after'));
+        const waitMs = Number.isFinite(retryAfterSec) && retryAfterSec > 0
+          ? Math.min(20000, Math.max(1000, retryAfterSec * 1000))
+          : (backoffMs[attempt] || 12000);
+        await new Promise((r) => setTimeout(r, waitMs));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      lastError = err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, backoffMs[attempt] || 12000));
+        continue;
+      }
+    }
+  }
+  throw lastError || new Error('Falha de rede ao comunicar com o GitHub.');
+}
+
+async function listRemoteUploadPaths(repo, baseTreeSha, headers) {
+  try {
+    const readSubtree = async (treeSha, childName) => {
+      const res = await githubFetchWithRetry(
+        `https://api.github.com/repos/${repo}/git/trees/${treeSha}`,
+        { headers },
+        { retries: 2, timeoutMs: 25000 }
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      const found = (data.tree || []).find((entry) => entry.path === childName && entry.type === 'tree');
+      return found ? found.sha : null;
+    };
+
+    const assetsSha = await readSubtree(baseTreeSha, 'assets');
+    if (!assetsSha) return [];
+    const imagesSha = await readSubtree(assetsSha, 'images');
+    if (!imagesSha) return [];
+    const uploadsSha = await readSubtree(imagesSha, 'uploads');
+    if (!uploadsSha) return [];
+
+    const uploadsRes = await githubFetchWithRetry(
+      `https://api.github.com/repos/${repo}/git/trees/${uploadsSha}`,
+      { headers },
+      { retries: 2, timeoutMs: 25000 }
+    );
+    if (!uploadsRes.ok) return [];
+    const uploadsData = await uploadsRes.json();
+    return (uploadsData.tree || [])
+      .filter((entry) => entry.type === 'blob' && entry.path)
+      .map((entry) => `assets/images/uploads/${entry.path}`);
+  } catch (_) {
+    return [];
+  }
+}
+
+function collectReferencedUploadPaths(rootObj) {
+  const used = new Set();
+  const walk = (val) => {
+    if (typeof val === 'string') {
+      const clean = val.replace(/^(\.\/|\/)+/, '').trim();
+      if (clean.startsWith('assets/images/uploads/')) used.add(clean);
+    } else if (Array.isArray(val)) {
+      val.forEach(walk);
+    } else if (val && typeof val === 'object') {
+      Object.values(val).forEach(walk);
+    }
+  };
+  walk(rootObj);
+  return used;
+}
+
+async function publishToGitHubAtomic(ghCfg, onProgress = null) {
   const { repo, branch, token } = ghCfg;
   const headers = {
     Accept: 'application/vnd.github+json',
@@ -2929,6 +3014,8 @@ async function publishToGitHubAtomic(ghCfg) {
   cleanPayload.cmsVersion = cmsData.cmsVersion || new Date().toISOString();
 
   const pendingBlobs = [];
+  const seenBase64 = new Map();
+  const stamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
   let imgCounter = 0;
 
   function extractBase64Images(node) {
@@ -2938,15 +3025,19 @@ async function publishToGitHubAtomic(ghCfg) {
       if (typeof val === 'string' && val.startsWith('data:image/')) {
         const commaIdx = val.indexOf(',');
         if (commaIdx !== -1) {
-          imgCounter++;
           const base64Content = val.slice(commaIdx + 1);
-          const stamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
-          const repoFilePath = `assets/images/uploads/foto-${stamp}-${String(imgCounter).padStart(2, '0')}.jpg`;
-          pendingBlobs.push({
-            path: repoFilePath,
-            base64: base64Content
-          });
-          node[key] = repoFilePath;
+          if (seenBase64.has(base64Content)) {
+            node[key] = seenBase64.get(base64Content);
+          } else {
+            imgCounter++;
+            const repoFilePath = `assets/images/uploads/foto-${stamp}-${String(imgCounter).padStart(2, '0')}.jpg`;
+            seenBase64.set(base64Content, repoFilePath);
+            pendingBlobs.push({
+              path: repoFilePath,
+              base64: base64Content
+            });
+            node[key] = repoFilePath;
+          }
         }
       } else if (typeof val === 'object') {
         extractBase64Images(val);
@@ -2957,7 +3048,10 @@ async function publishToGitHubAtomic(ghCfg) {
   extractBase64Images(cleanPayload);
 
   // 1. Buscar referência atual da branch
-  const refRes = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, { headers });
+  const refRes = await githubFetchWithRetry(
+    `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
+    { headers }
+  );
   if (!refRes.ok) {
     throw new Error(`Não foi possível ler a branch "${branch}" em ${repo} (HTTP ${refRes.status}).`);
   }
@@ -2965,7 +3059,10 @@ async function publishToGitHubAtomic(ghCfg) {
   const latestCommitSha = refData.object.sha;
 
   // 2. Buscar árvore base do último commit
-  const commitRes = await fetch(`https://api.github.com/repos/${repo}/git/commits/${latestCommitSha}`, { headers });
+  const commitRes = await githubFetchWithRetry(
+    `https://api.github.com/repos/${repo}/git/commits/${latestCommitSha}`,
+    { headers }
+  );
   if (!commitRes.ok) throw new Error('Falha ao obter árvore atual do repositório.');
   const commitData = await commitRes.json();
   const baseTreeSha = commitData.tree.sha;
@@ -3028,87 +3125,159 @@ async function publishToGitHubAtomic(ghCfg) {
     }
   }
 
-  const treeEntries = [];
+  const treeEntries = new Array(pendingBlobs.length);
 
-  // 3. Enviar cada nova foto otimizada como Git Blob
+  // 3. Enviar novas fotos otimizadas em paralelo controlado (concorrência 3) + progresso ao vivo
   if (pendingBlobs.length > 0) {
     showToast(`Enviando ${pendingBlobs.length} ${pendingBlobs.length === 1 ? 'nova foto otimizada' : 'novas fotos otimizadas'} para o servidor...`, 'info');
-  }
+    if (typeof onProgress === 'function') {
+      onProgress(`Enviando fotos (0/${pendingBlobs.length})...`);
+    }
 
-  for (const item of pendingBlobs) {
-    const blobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        content: item.base64,
-        encoding: 'base64'
-      })
-    });
-    if (!blobRes.ok) throw new Error(`Falha ao enviar imagem ${item.path}.`);
-    const blobData = await blobRes.json();
-    treeEntries.push({
-      path: item.path,
-      mode: '100644',
-      type: 'blob',
-      sha: blobData.sha
-    });
+    let nextIdx = 0;
+    let completed = 0;
+    const CONCURRENCY = Math.min(3, pendingBlobs.length);
+
+    const runWorker = async () => {
+      while (nextIdx < pendingBlobs.length) {
+        const idx = nextIdx++;
+        const item = pendingBlobs[idx];
+        const blobRes = await githubFetchWithRetry(
+          `https://api.github.com/repos/${repo}/git/blobs`,
+          {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              content: item.base64,
+              encoding: 'base64'
+            })
+          }
+        );
+        if (!blobRes.ok) {
+          throw new Error(`Falha ao enviar imagem ${item.path} (HTTP ${blobRes.status}).`);
+        }
+        const blobData = await blobRes.json();
+        treeEntries[idx] = {
+          path: item.path,
+          mode: '100644',
+          type: 'blob',
+          sha: blobData.sha
+        };
+        completed++;
+        if (typeof onProgress === 'function') {
+          onProgress(`Enviando foto ${completed}/${pendingBlobs.length}...`);
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: CONCURRENCY }, runWorker));
   }
 
   // 4. Criar Blob para assets/js/data.js atualizado
+  if (typeof onProgress === 'function') {
+    onProgress('Salvando dados do site...');
+  }
   const dataJsText = serializeDataJsContent(cleanPayload);
-  const dataBlobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      content: dataJsText,
-      encoding: 'utf-8'
-    })
-  });
-  if (!dataBlobRes.ok) throw new Error('Falha ao preparar camada de dados data.js.');
+  const dataBlobRes = await githubFetchWithRetry(
+    `https://api.github.com/repos/${repo}/git/blobs`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        content: dataJsText,
+        encoding: 'utf-8'
+      })
+    }
+  );
+  if (!dataBlobRes.ok) throw new Error(`Falha ao preparar camada de dados data.js (HTTP ${dataBlobRes.status}).`);
   const dataBlob = await dataBlobRes.json();
 
-  treeEntries.push({
-    path: 'assets/js/data.js',
-    mode: '100644',
-    type: 'blob',
-    sha: dataBlob.sha
-  });
+  // 4.5 Limpeza automática de uploads órfãos (fotos/álbuns excluídos) para manter deploy enxuto na Vercel
+  let orphanDeletionEntries = [];
+  const referencedUploads = collectReferencedUploadPaths(cleanPayload);
+  if (referencedUploads.size > 0) {
+    const remoteUploads = await listRemoteUploadPaths(repo, baseTreeSha, headers);
+    orphanDeletionEntries = remoteUploads
+      .filter((p) => !referencedUploads.has(p))
+      .slice(0, 60)
+      .map((p) => ({
+        path: p,
+        mode: '100644',
+        type: 'blob',
+        sha: null
+      }));
+  }
 
-  // 5. Criar nova Git Tree única
-  const newTreeRes = await fetch(`https://api.github.com/repos/${repo}/git/trees`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      base_tree: baseTreeSha,
-      tree: treeEntries
-    })
-  });
-  if (!newTreeRes.ok) throw new Error('Falha ao montar pacote de atualização no GitHub.');
-  const newTree = await newTreeRes.json();
+  // 5. Criar nova Git Tree encadeada em lotes de 40 entradas (evita timeout/502/CORS do GitHub em álbuns grandes)
+  const allTreeEntries = [
+    ...treeEntries.filter(Boolean),
+    ...orphanDeletionEntries,
+    {
+      path: 'assets/js/data.js',
+      mode: '100644',
+      type: 'blob',
+      sha: dataBlob.sha
+    }
+  ];
+  const TREE_CHUNK_SIZE = 40;
+  const totalChunks = Math.max(1, Math.ceil(allTreeEntries.length / TREE_CHUNK_SIZE));
+  let currentTreeSha = baseTreeSha;
+
+  for (let c = 0; c < totalChunks; c++) {
+    if (typeof onProgress === 'function') {
+      onProgress(totalChunks > 1 ? `Montando pacote ${c + 1}/${totalChunks}...` : 'Montando pacote...');
+    }
+    const chunk = allTreeEntries.slice(c * TREE_CHUNK_SIZE, (c + 1) * TREE_CHUNK_SIZE);
+    const newTreeRes = await githubFetchWithRetry(
+      `https://api.github.com/repos/${repo}/git/trees`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          base_tree: currentTreeSha,
+          tree: chunk
+        })
+      }
+    );
+    if (!newTreeRes.ok) {
+      throw new Error(`Falha ao montar pacote de atualização no GitHub (lote ${c + 1}/${totalChunks}, HTTP ${newTreeRes.status}).`);
+    }
+    const newTree = await newTreeRes.json();
+    currentTreeSha = newTree.sha;
+  }
 
   // 6. Criar Commit atômico único
-  const newCommitRes = await fetch(`https://api.github.com/repos/${repo}/git/commits`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      message: `✨ Atualização via Painel Admin (${pendingBlobs.length} fotos novas)`,
-      tree: newTree.sha,
-      parents: [latestCommitSha]
-    })
-  });
-  if (!newCommitRes.ok) throw new Error('Falha ao registrar versão no GitHub.');
+  if (typeof onProgress === 'function') {
+    onProgress('Finalizando publicação...');
+  }
+  const newCommitRes = await githubFetchWithRetry(
+    `https://api.github.com/repos/${repo}/git/commits`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        message: `✨ Atualização via Painel Admin (${pendingBlobs.length} fotos novas)`,
+        tree: currentTreeSha,
+        parents: [latestCommitSha]
+      })
+    }
+  );
+  if (!newCommitRes.ok) throw new Error(`Falha ao registrar versão no GitHub (HTTP ${newCommitRes.status}).`);
   const newCommit = await newCommitRes.json();
 
   // 7. Atualizar ponteiro da branch (dispara 1 único deploy na Vercel / Netlify!)
-  const updateRefRes = await fetch(`https://api.github.com/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
-    method: 'PATCH',
-    headers,
-    body: JSON.stringify({
-      sha: newCommit.sha,
-      force: false
-    })
-  });
-  if (!updateRefRes.ok) throw new Error('Falha ao finalizar publicação na branch principal.');
+  const updateRefRes = await githubFetchWithRetry(
+    `https://api.github.com/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`,
+    {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        sha: newCommit.sha,
+        force: false
+      })
+    }
+  );
+  if (!updateRefRes.ok) throw new Error(`Falha ao finalizar publicação na branch principal (HTTP ${updateRefRes.status}).`);
 
   return { uploadedPhotos: pendingBlobs.length, cleanPayload };
 }
@@ -3250,22 +3419,18 @@ async function handleMainPublishClick() {
       }
     } catch (_) {}
 
-    // Sempre grava localmente e avisa outras abas abertas imediatamente (0s, sem F5)
     cmsData.cmsVersion = new Date().toISOString();
-    await writeCmsSnapshot('local_published', cmsData);
-    await writeCmsSnapshot('draft_working', cmsData);
-    sendToPreviewIframe({ type: 'CMS_LIVE_UPDATE', payload: cmsData });
-    broadcastPublishedSiteData(cmsData);
-
     const ghCfg = getSavedGitHubConfig();
+
     if (ghCfg) {
-      if (label) label.textContent = 'Publicando...';
-      const result = await publishToGitHubAtomic(ghCfg);
+      if (label) label.textContent = 'Preparando envio...';
+      const result = await publishToGitHubAtomic(ghCfg, (msg) => {
+        if (label) label.textContent = msg;
+      });
+      const publishedPayload = (result && result.cleanPayload) ? result.cleanPayload : cmsData;
       // Em produção (fora do localhost), já adota os caminhos limpos publicados
       if (!isLocalhost && result && result.cleanPayload) {
         cmsData = result.cleanPayload;
-        await writeCmsSnapshot('draft_working', cmsData);
-        await writeCmsSnapshot('local_published', cmsData);
         const publishedVerMs = Date.parse(cmsData.cmsVersion) || Date.now();
         try {
           if (window.AlbumsAdmin && typeof window.AlbumsAdmin.applyPublishedState === 'function') {
@@ -3288,12 +3453,23 @@ async function handleMainPublishClick() {
         } catch (_) {}
         renderAllPanels();
       }
+      await writeCmsSnapshot('local_published', publishedPayload);
+      await writeCmsSnapshot('draft_working', publishedPayload);
+      sendToPreviewIframe({ type: 'CMS_LIVE_UPDATE', payload: publishedPayload });
+      broadcastPublishedSiteData(publishedPayload);
+
       isDirty = false;
       loadedBaseCmsVersion = cmsData.cmsVersion || loadedBaseCmsVersion;
       dirtyScopes.clear();
       updateStatusUI();
       showToast('Publicado com sucesso! O site oficial e as galerias estarão atualizados em ~15 segundos.', 'success', 6000);
     } else {
+      // Modo local (localhost sem GitHub): grava localmente e avisa outras abas abertas imediatamente
+      await writeCmsSnapshot('local_published', cmsData);
+      await writeCmsSnapshot('draft_working', cmsData);
+      sendToPreviewIframe({ type: 'CMS_LIVE_UPDATE', payload: cmsData });
+      broadcastPublishedSiteData(cmsData);
+
       isDirty = false;
       loadedBaseCmsVersion = cmsData.cmsVersion || loadedBaseCmsVersion;
       dirtyScopes.clear();
