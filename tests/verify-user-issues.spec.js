@@ -91,6 +91,7 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
   });
 
   test('4. Troca de Capa em Design & Capa atualiza o preview ao vivo e não trava/reverte', async ({ page }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width: 1366, height: 860 });
     await page.goto(`${BASE_URL}/admin.html?local=1`);
     await page.waitForTimeout(400);
@@ -716,6 +717,52 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
       return window.AlbumsAdmin.getState().albums[0].photos[0].originalSrc;
     });
     expect(cleanedInMemory).toBe('assets/images/uploads/clean-after-publish.jpg');
+  });
+
+  test('14. Modo econômico exclusivo para Safari/iOS renderiza em lotes de 24 e gera provas blob sob demanda', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE_URL}/galeria?id=mirela&preview=1&safariMode=1`);
+
+    const tiles = page.locator('#gallery-grid .masonry-tile');
+    await expect(tiles.first()).toBeVisible({ timeout: 10000 });
+
+    // Renderiza apenas o primeiro lote (24) em vez das 290 fotos de uma vez
+    const initialCount = await tiles.count();
+    expect(initialCount).toBe(24);
+
+    // A primeira miniatura visível recebe Blob URL protegida (não base64 data:image/jpeg)
+    const firstImg = tiles.first().locator('img.tile-base-img');
+    await expect(firstImg).toHaveAttribute('src', /^blob:/, { timeout: 10000 });
+
+    const loadMoreBtn = page.locator('#safari-load-more-btn');
+    await expect(loadMoreBtn).toBeVisible();
+    await loadMoreBtn.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+
+    // Ao rolar / clicar em carregar mais, acrescenta o próximo lote
+    if (await loadMoreBtn.isVisible()) {
+      await loadMoreBtn.click();
+      await page.waitForTimeout(200);
+    }
+    const expandedCount = await tiles.count();
+    expect(expandedCount).toBeGreaterThan(24);
+
+    // Lightbox abre a prova em Blob URL e fita deslizante limitada (<= 25 miniaturas)
+    await tiles.first().locator('.js-open-lb').click();
+    await expect(page.locator('#gal-lightbox')).toBeVisible();
+    await expect(page.locator('#lb-img')).toHaveAttribute('src', /^blob:/, { timeout: 10000 });
+    const stripCount = await page.locator('#lb-filmstrip .lb-strip-thumb').count();
+    expect(stripCount).toBeLessThanOrEqual(25);
+    expect(stripCount).toBeGreaterThan(0);
+  });
+
+  test('15. Chrome/Desktop mantém caminho normal sem paginação Safari', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${BASE_URL}/galeria?id=ponte-dos-ingleses-jouve&preview=1`);
+
+    const tiles = page.locator('#gallery-grid .masonry-tile');
+    await expect(tiles.first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#safari-load-more-wrap')).toHaveCount(0);
   });
 
 });

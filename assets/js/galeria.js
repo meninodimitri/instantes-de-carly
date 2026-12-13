@@ -29,8 +29,46 @@
   let pendingDownloadTarget = null;
   let activeTouchSpotlightTile = null;
 
+  function detectSafariOrIOS() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    const isIOS = /iP(hone|ad|od)/i.test(ua)
+      || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/i.test(ua);
+    const forceParam = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('safariMode') === '1';
+    return Boolean(forceParam || isIOS || isSafari);
+  }
+
+  const IS_SAFARI_OR_IOS = detectSafariOrIOS();
+  const SAFARI_BATCH_SIZE = 24;
+  const SAFARI_PROOF_DIM = 760;
+  const PROOF_PLACEHOLDER_SVG = 'data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 4 3%22%3E%3Crect width=%224%22 height=%223%22 fill=%22%23F1ECE1%22/%3E%3C/svg%3E';
+
   // Cache em memória da sessão para os bundles protegidos (primarySrc + revealSrc)
   const runtimeProofMap = new Map();
+  let safariProofQueue = [];
+  const safariInFlightMap = new Map();
+  let safariProofRunning = false;
+  let safariProofObserver = null;
+  let safariSentinelObserver = null;
+  let safariVisibleLimit = SAFARI_BATCH_SIZE;
+  let safariLastWallKey = '';
+
+  function clearRuntimeProofMap() {
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      runtimeProofMap.forEach((bundle) => {
+        if (bundle && typeof bundle.primarySrc === 'string' && bundle.primarySrc.startsWith('blob:')) {
+          try { URL.revokeObjectURL(bundle.primarySrc); } catch (_) {}
+        }
+        if (bundle && typeof bundle.revealSrc === 'string' && bundle.revealSrc.startsWith('blob:') && bundle.revealSrc !== bundle.primarySrc) {
+          try { URL.revokeObjectURL(bundle.revealSrc); } catch (_) {}
+        }
+      });
+    }
+    runtimeProofMap.clear();
+    safariProofQueue = [];
+    safariInFlightMap.clear();
+  }
 
   function scrollPageSmoothlyTo(targetEl, block = 'start') {
     if (!targetEl) return;
@@ -441,8 +479,90 @@
     return `${photo.id}::${sig}`;
   }
 
+  async function drainSafariProofQueue() {
+    if (safariProofRunning) return;
+    safariProofRunning = true;
+    try {
+      while (safariProofQueue.length > 0) {
+        const job = safariProofQueue.shift();
+        if (!job) continue;
+        if (runtimeProofMap.has(job.key)) {
+          job.resolve(runtimeProofMap.get(job.key));
+          safariInFlightMap.delete(job.key);
+          continue;
+        }
+        let bundle;
+        try {
+          bundle = await window.AlbumsStore.generateProtectedProofBundle(
+            job.originalSrc,
+            job.wmCfg,
+            job.level,
+            job.maxDim || SAFARI_PROOF_DIM,
+            job.wmEnabled,
+            { useBlobUrl: true }
+          );
+        } catch (_) {
+          bundle = {
+            primarySrc: job.originalSrc,
+            revealSrc: job.originalSrc
+          };
+        }
+        runtimeProofMap.set(job.key, bundle);
+        safariInFlightMap.delete(job.key);
+        job.resolve(bundle);
+        // Pequena pausa para o WebKit liberar memória de canvas/bitmap entre fotos
+        await new Promise((r) => setTimeout(r, 12));
+      }
+    } finally {
+      safariProofRunning = false;
+    }
+  }
+
+  function ensureSingleSafariProof(album, photo, maxDim = SAFARI_PROOF_DIM, highPriority = false) {
+    const key = getProofKey(album, photo);
+    if (runtimeProofMap.has(key)) {
+      return Promise.resolve(runtimeProofMap.get(key));
+    }
+    if (safariInFlightMap.has(key)) {
+      if (highPriority) {
+        const qIdx = safariProofQueue.findIndex((j) => j.key === key);
+        if (qIdx > 0) {
+          const [item] = safariProofQueue.splice(qIdx, 1);
+          safariProofQueue.unshift(item);
+        }
+      }
+      return safariInFlightMap.get(key);
+    }
+
+    let resolveFn;
+    const promise = new Promise((resolve) => {
+      resolveFn = resolve;
+    });
+    const job = {
+      key,
+      originalSrc: photo.originalSrc,
+      wmCfg: rootState.watermarkConfig || {},
+      level: album.protectionLevel || 'watermark',
+      maxDim,
+      wmEnabled: album.watermarkEnabled !== false,
+      resolve: resolveFn
+    };
+    safariInFlightMap.set(key, promise);
+    if (highPriority) {
+      safariProofQueue.unshift(job);
+    } else {
+      safariProofQueue.push(job);
+    }
+    drainSafariProofQueue();
+    return promise;
+  }
+
   async function ensureProtectedProofsReady(album) {
     if (album.phase !== 'proofing') return;
+    if (IS_SAFARI_OR_IOS) {
+      if (els.loadingBox) els.loadingBox.hidden = true;
+      return;
+    }
     const photos = album.photos || [];
     const level = album.protectionLevel || 'watermark';
     const wmCfg = rootState.watermarkConfig || {};
@@ -932,6 +1052,181 @@
     if (revealImg) revealImg.style.opacity = '0';
   }
 
+  function buildTileHtml(album, photo, idx, ctx) {
+    const { isProof, isSpotlight, selectedOrder, selectedSet, favSet, comments, pkgLimit, extrasOn, isSafari } = ctx;
+    const src = getPhotoPrimarySrc(album, photo);
+    const revealSrc = isSpotlight ? getPhotoRevealSrc(album, photo) : '';
+    const ratioStyle = photo.aspectRatio ? `style="--ratio: ${Number(photo.aspectRatio).toFixed(3)};"` : '';
+    const decodingAttr = isSafari ? 'decoding="async"' : '';
+
+    if (isProof) {
+      const isSel = selectedSet.has(photo.id);
+      const selPos = selectedOrder.indexOf(photo.id);
+      const isExtra = extrasOn && isSel && selPos >= pkgLimit && Number(album.extraPhotoPrice) > 0;
+      const hasNote = Boolean(comments[photo.id]?.trim());
+      const isPendingProof = isSafari && !src;
+      const imgSrc = src || PROOF_PLACEHOLDER_SVG;
+
+      return `
+        <figure class="masonry-tile ${isSel ? 'is-selected' : ''} ${isSpotlight ? 'has-cursor-spotlight' : ''}" data-photo-id="${escapeHtml(photo.id)}" ${ratioStyle}>
+          <button type="button" class="masonry-img-btn js-open-lb" data-lb-idx="${idx}" aria-label="Ampliar foto ${escapeHtml(photo.filename)}">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(photo.filename)}" loading="lazy" ${decodingAttr} draggable="false" class="tile-base-img ${isPendingProof ? 'is-proof-pending' : ''}" ${isPendingProof ? `data-proof-photo-id="${escapeHtml(photo.id)}"` : ''} />
+            ${isSpotlight ? `<img src="${escapeHtml(revealSrc || PROOF_PLACEHOLDER_SVG)}" alt="" aria-hidden="true" loading="lazy" ${decodingAttr} draggable="false" class="tile-spotlight-reveal" />` : ''}
+          </button>
+          ${isExtra ? `<span class="tile-extra-flag">Extra · ${formatBRL(album.extraPhotoPrice)}</span>` : ''}
+          <span class="tile-code-label">${escapeHtml(photo.filename)}</span>
+          <button
+            type="button"
+            class="tile-heart-btn ${isSel ? 'active' : ''} js-toggle-select"
+            data-photo-id="${escapeHtml(photo.id)}"
+            aria-label="${isSel ? 'Remover seleção' : 'Selecionar foto'}"
+            ${album.selectionLocked ? 'disabled' : ''}
+          >${isSel ? SVG_HEART_SOLID : SVG_HEART_OUTLINE}</button>
+          <button
+            type="button"
+            class="tile-action-btn ${hasNote ? 'has-note' : ''} js-open-note"
+            data-lb-idx="${idx}"
+            aria-label="Observação de edição"
+            title="Observação de edição"
+          >${SVG_COMMENT}</button>
+        </figure>
+      `;
+    }
+
+    const isFav = favSet.has(photo.id);
+    return `
+      <figure class="masonry-tile ${isFav ? 'is-selected' : ''}" data-photo-id="${escapeHtml(photo.id)}" ${ratioStyle}>
+        <button type="button" class="masonry-img-btn js-open-lb" data-lb-idx="${idx}" aria-label="Ampliar foto ${escapeHtml(photo.filename)}">
+          <img src="${escapeHtml(src)}" alt="${escapeHtml(photo.filename)}" loading="lazy" ${decodingAttr} class="tile-base-img" />
+        </button>
+        <button
+          type="button"
+          class="tile-heart-btn ${isFav ? 'active' : ''} js-toggle-fav"
+          data-photo-id="${escapeHtml(photo.id)}"
+          aria-label="${isFav ? 'Remover das favoritas' : 'Adicionar às favoritas'}"
+        >${isFav ? SVG_HEART_SOLID : SVG_HEART_OUTLINE}</button>
+        <button
+          type="button"
+          class="tile-action-btn js-download-one"
+          data-photo-id="${escapeHtml(photo.id)}"
+          aria-label="Baixar esta foto"
+          title="Baixar esta foto"
+        >${SVG_DOWNLOAD}</button>
+      </figure>
+    `;
+  }
+
+  function bindTileEvents(tiles, isSpotlight) {
+    tiles.forEach((tile) => {
+      const img = tile.querySelector('img.tile-base-img');
+      if (img) {
+        const syncRatio = () => {
+          if (img.naturalWidth && img.naturalHeight && !img.classList.contains('is-proof-pending')) {
+            tile.style.setProperty('--ratio', (img.naturalWidth / img.naturalHeight).toFixed(3));
+          }
+        };
+        if (img.complete) syncRatio();
+        else img.addEventListener('load', syncRatio, { once: true });
+      }
+
+      if (isSpotlight && tile.classList.contains('has-cursor-spotlight')) {
+        tile.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          updateTileSpotlightMask(tile, e.clientX, e.clientY);
+        });
+        tile.addEventListener('pointerleave', () => clearTileSpotlightMask(tile));
+        tile.addEventListener('pointercancel', () => clearTileSpotlightMask(tile));
+      }
+
+      tile.querySelectorAll('.js-open-lb').forEach((btn) => {
+        btn.addEventListener('click', () => openLightboxAt(Number(btn.getAttribute('data-lb-idx')) || 0, false));
+      });
+      tile.querySelectorAll('.js-open-note').forEach((btn) => {
+        btn.addEventListener('click', () => openLightboxAt(Number(btn.getAttribute('data-lb-idx')) || 0, true));
+      });
+      tile.querySelectorAll('.js-toggle-select').forEach((btn) => {
+        btn.addEventListener('click', () => togglePhotoSelection(btn.getAttribute('data-photo-id')));
+      });
+      tile.querySelectorAll('.js-toggle-fav').forEach((btn) => {
+        btn.addEventListener('click', () => toggleDeliveryFavorite(btn.getAttribute('data-photo-id')));
+      });
+      tile.querySelectorAll('.js-download-one').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (currentAlbum?.phase !== 'delivery') return;
+          const p = (currentAlbum.photos || []).find((x) => x.id === btn.getAttribute('data-photo-id'));
+          if (p) openDownloadDialog(p);
+        });
+      });
+    });
+  }
+
+  function observeSafariProofTiles(tiles, album, photoByIdMap) {
+    if (!IS_SAFARI_OR_IOS || album.phase !== 'proofing') return;
+    const applyBundleToTile = (tile, bundle) => {
+      const baseImg = tile.querySelector('img.tile-base-img');
+      if (baseImg && bundle?.primarySrc) {
+        baseImg.classList.remove('is-proof-pending');
+        baseImg.removeAttribute('data-proof-photo-id');
+        baseImg.src = bundle.primarySrc;
+        baseImg.addEventListener('load', () => {
+          if (baseImg.naturalWidth && baseImg.naturalHeight) {
+            tile.style.setProperty('--ratio', (baseImg.naturalWidth / baseImg.naturalHeight).toFixed(3));
+          }
+        }, { once: true });
+      }
+      const revealImg = tile.querySelector('img.tile-spotlight-reveal');
+      if (revealImg && bundle?.revealSrc) {
+        revealImg.src = bundle.revealSrc;
+      }
+    };
+
+    const loadTile = (tile) => {
+      const pid = tile.getAttribute('data-photo-id');
+      const photo = photoByIdMap.get(pid);
+      if (!photo) return;
+      ensureSingleSafariProof(album, photo, SAFARI_PROOF_DIM, false).then((bundle) => {
+        if (!tile.isConnected) return;
+        applyBundleToTile(tile, bundle);
+      });
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      tiles.forEach((tile) => {
+        if (tile.querySelector('img[data-proof-photo-id]')) loadTile(tile);
+      });
+      return;
+    }
+
+    if (!safariProofObserver) {
+      safariProofObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const tile = entry.target;
+          safariProofObserver?.unobserve(tile);
+          loadTile(tile);
+        });
+      }, { rootMargin: '400px 0px' });
+    }
+
+    tiles.forEach((tile) => {
+      if (tile.querySelector('img[data-proof-photo-id]')) {
+        safariProofObserver.observe(tile);
+      }
+    });
+  }
+
+  function ensureSafariLoadMoreWrap() {
+    let wrap = document.getElementById('safari-load-more-wrap');
+    if (!wrap && els.grid && els.grid.parentNode) {
+      wrap = document.createElement('div');
+      wrap.id = 'safari-load-more-wrap';
+      wrap.className = 'safari-load-more-wrap';
+      wrap.hidden = true;
+      els.grid.insertAdjacentElement('afterend', wrap);
+    }
+    return wrap;
+  }
+
   function renderMasonryWall(album) {
     if (!els.grid) return;
     const filtered = getFilteredPhotos(album);
@@ -945,117 +1240,96 @@
     const isProof = album.phase === 'proofing';
     const isSpotlight = isProof && album.protectionLevel === 'watermark_spotlight';
     const selectedOrder = album.selectedIds || [];
-    const selectedSet = new Set(selectedOrder);
-    const favSet = new Set(album.deliveryFavorites || []);
-    const comments = album.photoComments || {};
-    const pkgLimit = Math.max(0, parseInt(album.packageIncluded, 10) || 0);
-    const extrasOn = album.extrasEnabled !== false;
+    const ctx = {
+      isProof,
+      isSpotlight,
+      selectedOrder,
+      selectedSet: new Set(selectedOrder),
+      favSet: new Set(album.deliveryFavorites || []),
+      comments: album.photoComments || {},
+      pkgLimit: Math.max(0, parseInt(album.packageIncluded, 10) || 0),
+      extrasOn: album.extrasEnabled !== false,
+      isSafari: IS_SAFARI_OR_IOS
+    };
 
-    els.grid.innerHTML = filtered.map((photo, idx) => {
-      const src = getPhotoPrimarySrc(album, photo);
-      const revealSrc = isSpotlight ? getPhotoRevealSrc(album, photo) : '';
-      const ratioStyle = photo.aspectRatio ? `style="--ratio: ${Number(photo.aspectRatio).toFixed(3)};"` : '';
-
-      if (isProof) {
-        const isSel = selectedSet.has(photo.id);
-        const selPos = selectedOrder.indexOf(photo.id);
-        const isExtra = extrasOn && isSel && selPos >= pkgLimit && Number(album.extraPhotoPrice) > 0;
-        const hasNote = Boolean(comments[photo.id]?.trim());
-
-        return `
-          <figure class="masonry-tile ${isSel ? 'is-selected' : ''} ${isSpotlight ? 'has-cursor-spotlight' : ''}" data-photo-id="${escapeHtml(photo.id)}" ${ratioStyle}>
-            <button type="button" class="masonry-img-btn js-open-lb" data-lb-idx="${idx}" aria-label="Ampliar foto ${escapeHtml(photo.filename)}">
-              <img src="${escapeHtml(src)}" alt="${escapeHtml(photo.filename)}" loading="lazy" draggable="false" class="tile-base-img" />
-              ${isSpotlight ? `<img src="${escapeHtml(revealSrc)}" alt="" aria-hidden="true" draggable="false" class="tile-spotlight-reveal" />` : ''}
-            </button>
-            ${isExtra ? `<span class="tile-extra-flag">Extra · ${formatBRL(album.extraPhotoPrice)}</span>` : ''}
-            <span class="tile-code-label">${escapeHtml(photo.filename)}</span>
-            <button
-              type="button"
-              class="tile-heart-btn ${isSel ? 'active' : ''} js-toggle-select"
-              data-photo-id="${escapeHtml(photo.id)}"
-              aria-label="${isSel ? 'Remover seleção' : 'Selecionar foto'}"
-              ${album.selectionLocked ? 'disabled' : ''}
-            >${isSel ? SVG_HEART_SOLID : SVG_HEART_OUTLINE}</button>
-            <button
-              type="button"
-              class="tile-action-btn ${hasNote ? 'has-note' : ''} js-open-note"
-              data-lb-idx="${idx}"
-              aria-label="Observação de edição"
-              title="Observação de edição"
-            >${SVG_COMMENT}</button>
-          </figure>
-        `;
-      }
-
-      const isFav = favSet.has(photo.id);
-      return `
-        <figure class="masonry-tile ${isFav ? 'is-selected' : ''}" data-photo-id="${escapeHtml(photo.id)}" ${ratioStyle}>
-          <button type="button" class="masonry-img-btn js-open-lb" data-lb-idx="${idx}" aria-label="Ampliar foto ${escapeHtml(photo.filename)}">
-            <img src="${escapeHtml(src)}" alt="${escapeHtml(photo.filename)}" loading="lazy" class="tile-base-img" />
-          </button>
-          <button
-            type="button"
-            class="tile-heart-btn ${isFav ? 'active' : ''} js-toggle-fav"
-            data-photo-id="${escapeHtml(photo.id)}"
-            aria-label="${isFav ? 'Remover das favoritas' : 'Adicionar às favoritas'}"
-          >${isFav ? SVG_HEART_SOLID : SVG_HEART_OUTLINE}</button>
-          <button
-            type="button"
-            class="tile-action-btn js-download-one"
-            data-photo-id="${escapeHtml(photo.id)}"
-            aria-label="Baixar esta foto"
-            title="Baixar esta foto"
-          >${SVG_DOWNLOAD}</button>
-        </figure>
-      `;
-    }).join('');
-
-    // Calcula aspect-ratio natural para fotos antigas na Grade Horizontal
-    els.grid.querySelectorAll('img.tile-base-img').forEach((img) => {
-      const syncRatio = () => {
-        if (img.naturalWidth && img.naturalHeight) {
-          const tile = img.closest('.masonry-tile');
-          if (tile) {
-            tile.style.setProperty('--ratio', (img.naturalWidth / img.naturalHeight).toFixed(3));
-          }
-        }
-      };
-      if (img.complete) syncRatio();
-      else img.addEventListener('load', syncRatio, { once: true });
-    });
-
-    // Eventos de foco interativo por cursor/toque na miniatura (Nível 3: watermark_spotlight)
-    if (isSpotlight) {
-      els.grid.querySelectorAll('.masonry-tile.has-cursor-spotlight').forEach((tile) => {
-        tile.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch') return;
-          updateTileSpotlightMask(tile, e.clientX, e.clientY);
-        });
-        tile.addEventListener('pointerleave', () => clearTileSpotlightMask(tile));
-        tile.addEventListener('pointercancel', () => clearTileSpotlightMask(tile));
-      });
+    if (!IS_SAFARI_OR_IOS) {
+      els.grid.innerHTML = filtered.map((photo, idx) => buildTileHtml(album, photo, idx, ctx)).join('');
+      bindTileEvents(Array.from(els.grid.children), isSpotlight);
+      const oldWrap = document.getElementById('safari-load-more-wrap');
+      if (oldWrap) oldWrap.hidden = true;
+      return;
     }
 
-    els.grid.querySelectorAll('.js-open-lb').forEach((btn) => {
-      btn.addEventListener('click', () => openLightboxAt(Number(btn.getAttribute('data-lb-idx')) || 0, false));
-    });
-    els.grid.querySelectorAll('.js-open-note').forEach((btn) => {
-      btn.addEventListener('click', () => openLightboxAt(Number(btn.getAttribute('data-lb-idx')) || 0, true));
-    });
-    els.grid.querySelectorAll('.js-toggle-select').forEach((btn) => {
-      btn.addEventListener('click', () => togglePhotoSelection(btn.getAttribute('data-photo-id')));
-    });
-    els.grid.querySelectorAll('.js-toggle-fav').forEach((btn) => {
-      btn.addEventListener('click', () => toggleDeliveryFavorite(btn.getAttribute('data-photo-id')));
-    });
-    els.grid.querySelectorAll('.js-download-one').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (currentAlbum?.phase !== 'delivery') return;
-        const p = (currentAlbum.photos || []).find((x) => x.id === btn.getAttribute('data-photo-id'));
-        if (p) openDownloadDialog(p);
-      });
-    });
+    // Modo econômico exclusivo para Safari / iOS: renderiza em lotes de 24 e gera provas sob demanda
+    const wallKey = `${album.id}::${album.phase}::${activeFilter}::${album.showOnlySelected}`;
+    if (wallKey !== safariLastWallKey) {
+      safariVisibleLimit = SAFARI_BATCH_SIZE;
+      safariLastWallKey = wallKey;
+      safariProofQueue = [];
+      safariInFlightMap.clear();
+    }
+
+    if (safariProofObserver) {
+      safariProofObserver.disconnect();
+      safariProofObserver = null;
+    }
+    if (safariSentinelObserver) {
+      safariSentinelObserver.disconnect();
+      safariSentinelObserver = null;
+    }
+
+    const photoByIdMap = new Map(filtered.map((p) => [p.id, p]));
+    const initialSlice = filtered.slice(0, safariVisibleLimit);
+    els.grid.innerHTML = initialSlice.map((photo, idx) => buildTileHtml(album, photo, idx, ctx)).join('');
+    const initialTiles = Array.from(els.grid.children);
+    bindTileEvents(initialTiles, isSpotlight);
+    observeSafariProofTiles(initialTiles, album, photoByIdMap);
+
+    const wrap = ensureSafariLoadMoreWrap();
+    if (!wrap) return;
+
+    const appendNextSafariBatch = () => {
+      if (safariVisibleLimit >= filtered.length) return;
+      const prevLimit = safariVisibleLimit;
+      safariVisibleLimit = Math.min(filtered.length, safariVisibleLimit + SAFARI_BATCH_SIZE);
+      const nextSlice = filtered.slice(prevLimit, safariVisibleLimit);
+      if (!nextSlice.length) return;
+
+      const prevCount = els.grid.children.length;
+      const nextHtml = nextSlice.map((photo, offset) => buildTileHtml(album, photo, prevLimit + offset, ctx)).join('');
+      els.grid.insertAdjacentHTML('beforeend', nextHtml);
+      const addedTiles = Array.from(els.grid.children).slice(prevCount);
+      bindTileEvents(addedTiles, isSpotlight);
+      observeSafariProofTiles(addedTiles, album, photoByIdMap);
+      syncLoadMoreControls();
+    };
+
+    const syncLoadMoreControls = () => {
+      if (safariVisibleLimit >= filtered.length) {
+        wrap.hidden = true;
+        wrap.innerHTML = '';
+        if (safariSentinelObserver) {
+          safariSentinelObserver.disconnect();
+          safariSentinelObserver = null;
+        }
+        return;
+      }
+      const shown = Math.min(safariVisibleLimit, filtered.length);
+      wrap.hidden = false;
+      wrap.innerHTML = `<button type="button" id="safari-load-more-btn" class="safari-load-more-btn">Carregar mais fotos (mostrando ${shown} de ${filtered.length})</button>`;
+      document.getElementById('safari-load-more-btn')?.addEventListener('click', appendNextSafariBatch);
+
+      if (typeof IntersectionObserver !== 'undefined' && !safariSentinelObserver) {
+        safariSentinelObserver = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            appendNextSafariBatch();
+          }
+        }, { rootMargin: '600px 0px' });
+        safariSentinelObserver.observe(wrap);
+      }
+    };
+
+    syncLoadMoreControls();
   }
 
   function setupGridTouchSpotlight() {
@@ -1195,17 +1469,30 @@
 
   function renderLightboxFilmstrip() {
     if (!els.lbStrip) return;
-    els.lbStrip.innerHTML = lightboxList.map((p, i) => `
-      <img
-        src="${escapeHtml(getPhotoPrimarySrc(currentAlbum, p))}"
-        alt=""
-        width="50"
-        height="50"
-        class="lb-strip-thumb ${i === lightboxIdx ? 'active' : ''}"
-        data-strip-idx="${i}"
-        draggable="false"
-      />
-    `).join('');
+    let start = 0;
+    let end = lightboxList.length;
+    if (IS_SAFARI_OR_IOS) {
+      start = Math.max(0, lightboxIdx - 12);
+      end = Math.min(lightboxList.length, lightboxIdx + 13);
+    }
+    const items = lightboxList.slice(start, end);
+    els.lbStrip.innerHTML = items.map((p, offset) => {
+      const realIdx = start + offset;
+      const thumbSrc = getPhotoPrimarySrc(currentAlbum, p) || PROOF_PLACEHOLDER_SVG;
+      return `
+        <img
+          src="${escapeHtml(thumbSrc)}"
+          alt=""
+          width="50"
+          height="50"
+          loading="lazy"
+          decoding="async"
+          class="lb-strip-thumb ${realIdx === lightboxIdx ? 'active' : ''}"
+          data-strip-idx="${realIdx}"
+          draggable="false"
+        />
+      `;
+    }).join('');
 
     els.lbStrip.querySelectorAll('.lb-strip-thumb').forEach((thumb) => {
       thumb.addEventListener('click', () => {
@@ -1225,11 +1512,29 @@
     const level = currentAlbum.protectionLevel || 'watermark';
 
     if (els.lbImg) {
-      els.lbImg.src = primarySrc;
+      els.lbImg.src = primarySrc || PROOF_PLACEHOLDER_SVG;
       els.lbImg.alt = photo.filename || '';
     }
     if (els.lbIndex) els.lbIndex.textContent = `${lightboxIdx + 1} / ${lightboxList.length}`;
     if (els.lbFilename) els.lbFilename.textContent = photo.filename || '';
+
+    if (IS_SAFARI_OR_IOS && isProof && !primarySrc) {
+      const triggeredIdx = lightboxIdx;
+      const triggeredPhotoId = photo.id;
+      ensureSingleSafariProof(currentAlbum, photo, SAFARI_PROOF_DIM, true).then((bundle) => {
+        if (!currentAlbum || lightboxList[lightboxIdx]?.id !== triggeredPhotoId) return;
+        if (els.lbImg && bundle?.primarySrc) {
+          els.lbImg.src = bundle.primarySrc;
+        }
+        if (els.lbRevealImg && level === 'watermark_spotlight' && bundle?.revealSrc) {
+          els.lbRevealImg.src = bundle.revealSrc;
+        }
+        if (els.lbStrip && bundle?.primarySrc) {
+          const thumbEl = els.lbStrip.querySelector(`.lb-strip-thumb[data-strip-idx="${triggeredIdx}"]`);
+          if (thumbEl) thumbEl.src = bundle.primarySrc;
+        }
+      });
+    }
 
     if (els.btnHoldSharp) els.btnHoldSharp.hidden = true;
 
@@ -1283,9 +1588,20 @@
 
     // Sincroniza fita de miniaturas com scrollTo (nunca scrollIntoView)
     if (els.lbStrip) {
+      if (IS_SAFARI_OR_IOS) {
+        const activeInStrip = els.lbStrip.querySelector(`.lb-strip-thumb[data-strip-idx="${lightboxIdx}"]`);
+        if (!activeInStrip) {
+          renderLightboxFilmstrip();
+        }
+      }
       const thumbs = els.lbStrip.querySelectorAll('.lb-strip-thumb');
-      thumbs.forEach((t, i) => t.classList.toggle('active', i === lightboxIdx));
-      const activeThumb = thumbs[lightboxIdx];
+      let activeThumb = null;
+      thumbs.forEach((t) => {
+        const idxAttr = Number(t.getAttribute('data-strip-idx'));
+        const isAct = idxAttr === lightboxIdx;
+        t.classList.toggle('active', isAct);
+        if (isAct) activeThumb = t;
+      });
       if (activeThumb) {
         const targetScroll = activeThumb.offsetLeft - (els.lbStrip.clientWidth / 2) + (activeThumb.clientWidth / 2);
         els.lbStrip.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
@@ -1993,7 +2309,7 @@
         if (event.data.watermarkConfig) {
           rootState.watermarkConfig = event.data.watermarkConfig;
         }
-        runtimeProofMap.clear();
+        clearRuntimeProofMap();
         if (currentAlbum) {
           renderMasonryWall(currentAlbum);
           if (els.lbDialog?.open) refreshLightboxUI();

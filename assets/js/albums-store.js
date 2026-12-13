@@ -982,13 +982,47 @@
    * 2. 'watermark_lowres'    -> Foto em baixa resolução (~420px reamostrada, clara p/ escolher mas sem definição p/ print/post) + marca d'água nítida
    * 3. 'watermark_spotlight' -> Foto 100% desfocada em repouso + marca d'água; revealSrc nítida p/ foco exclusivo onde o cursor/dedo passa
    */
+  function releaseCanvas(canvas) {
+    if (!canvas) return;
+    try {
+      canvas.width = 0;
+      canvas.height = 0;
+    } catch (_) {}
+  }
+
+  function canvasToOutputUrl(canvas, quality = 0.78, useBlobUrl = false) {
+    if (
+      useBlobUrl &&
+      typeof canvas.toBlob === 'function' &&
+      typeof URL !== 'undefined' &&
+      typeof URL.createObjectURL === 'function'
+    ) {
+      return new Promise((resolve) => {
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(URL.createObjectURL(blob));
+            } else {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            }
+          },
+          'image/jpeg',
+          quality
+        );
+      });
+    }
+    return Promise.resolve(canvas.toDataURL('image/jpeg', quality));
+  }
+
   async function generateProtectedProofBundle(
     originalSrc,
     wmConfig,
     protectionLevel = 'watermark',
     maxDim = 1080,
-    watermarkEnabled = true
+    watermarkEnabled = true,
+    opts = {}
   ) {
+    const useBlobUrl = Boolean(opts && opts.useBlobUrl);
     const img = await loadImageElement(originalSrc);
     const w0 = img.naturalWidth || img.width;
     const h0 = img.naturalHeight || img.height;
@@ -1004,31 +1038,37 @@
       const tinyCanvas = document.createElement('canvas');
       tinyCanvas.width = lw;
       tinyCanvas.height = lh;
-      const tCtx = tinyCanvas.getContext('2d');
-      tCtx.drawImage(img, 0, 0, lw, lh);
+      let outCanvas = null;
+      try {
+        const tCtx = tinyCanvas.getContext('2d');
+        tCtx.drawImage(img, 0, 0, lw, lh);
 
-      // Reamostra para ~820px preservando o aspecto de baixa resolução da foto, mas aplicando marca d'água nítida por cima
-      const outScale = Math.min(1, Math.min(820, maxDim) / Math.max(w0, h0));
-      const ow = Math.max(lw, Math.round(w0 * outScale));
-      const oh = Math.max(lh, Math.round(h0 * outScale));
+        // Reamostra para ~820px preservando o aspecto de baixa resolução da foto, mas aplicando marca d'água nítida por cima
+        const outScale = Math.min(1, Math.min(820, maxDim) / Math.max(w0, h0));
+        const ow = Math.max(lw, Math.round(w0 * outScale));
+        const oh = Math.max(lh, Math.round(h0 * outScale));
 
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = ow;
-      outCanvas.height = oh;
-      const oCtx = outCanvas.getContext('2d');
-      oCtx.imageSmoothingEnabled = true;
-      oCtx.imageSmoothingQuality = 'low';
-      oCtx.drawImage(tinyCanvas, 0, 0, lw, lh, 0, 0, ow, oh);
+        outCanvas = document.createElement('canvas');
+        outCanvas.width = ow;
+        outCanvas.height = oh;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.imageSmoothingEnabled = true;
+        oCtx.imageSmoothingQuality = 'low';
+        oCtx.drawImage(tinyCanvas, 0, 0, lw, lh, 0, 0, ow, oh);
 
-      if (shouldDrawWm) {
-        await drawWatermarkOverlay(oCtx, ow, oh, wmConfig);
+        if (shouldDrawWm) {
+          await drawWatermarkOverlay(oCtx, ow, oh, wmConfig);
+        }
+
+        const lowResUrl = await canvasToOutputUrl(outCanvas, 0.54, useBlobUrl);
+        return {
+          primarySrc: lowResUrl,
+          revealSrc: lowResUrl
+        };
+      } finally {
+        releaseCanvas(tinyCanvas);
+        releaseCanvas(outCanvas);
       }
-
-      const lowResUrl = outCanvas.toDataURL('image/jpeg', 0.54);
-      return {
-        primarySrc: lowResUrl,
-        revealSrc: lowResUrl
-      };
     }
 
     const scale = Math.min(1, maxDim / Math.max(w0, h0));
@@ -1039,12 +1079,17 @@
     const sharpCanvas = document.createElement('canvas');
     sharpCanvas.width = w;
     sharpCanvas.height = h;
-    const sCtx = sharpCanvas.getContext('2d');
-    sCtx.drawImage(img, 0, 0, w, h);
-    if (shouldDrawWm) {
-      await drawWatermarkOverlay(sCtx, w, h, wmConfig);
+    let sharpWatermarkedUrl = '';
+    try {
+      const sCtx = sharpCanvas.getContext('2d');
+      sCtx.drawImage(img, 0, 0, w, h);
+      if (shouldDrawWm) {
+        await drawWatermarkOverlay(sCtx, w, h, wmConfig);
+      }
+      sharpWatermarkedUrl = await canvasToOutputUrl(sharpCanvas, 0.78, useBlobUrl);
+    } finally {
+      releaseCanvas(sharpCanvas);
     }
-    const sharpWatermarkedUrl = sharpCanvas.toDataURL('image/jpeg', 0.78);
 
     // NÍVEL 1: MARCA D'ÁGUA PADRÃO
     if (protectionLevel === 'watermark') {
@@ -1058,20 +1103,24 @@
     const blurCanvas = document.createElement('canvas');
     blurCanvas.width = w;
     blurCanvas.height = h;
-    const bCtx = blurCanvas.getContext('2d');
-    const blurPx = Math.max(10, Math.round(Math.min(w, h) * 0.022));
-    bCtx.filter = `blur(${blurPx}px)`;
-    bCtx.drawImage(img, -blurPx * 2, -blurPx * 2, w + blurPx * 4, h + blurPx * 4);
-    bCtx.filter = 'none';
+    try {
+      const bCtx = blurCanvas.getContext('2d');
+      const blurPx = Math.max(10, Math.round(Math.min(w, h) * 0.022));
+      bCtx.filter = `blur(${blurPx}px)`;
+      bCtx.drawImage(img, -blurPx * 2, -blurPx * 2, w + blurPx * 4, h + blurPx * 4);
+      bCtx.filter = 'none';
 
-    if (shouldDrawWm) {
-      await drawWatermarkOverlay(bCtx, w, h, wmConfig);
+      if (shouldDrawWm) {
+        await drawWatermarkOverlay(bCtx, w, h, wmConfig);
+      }
+
+      return {
+        primarySrc: await canvasToOutputUrl(blurCanvas, 0.74, useBlobUrl),
+        revealSrc: sharpWatermarkedUrl
+      };
+    } finally {
+      releaseCanvas(blurCanvas);
     }
-
-    return {
-      primarySrc: blurCanvas.toDataURL('image/jpeg', 0.74),
-      revealSrc: sharpWatermarkedUrl
-    };
   }
 
   async function processUploadedAlbumFile(file, maxHighRes = 2048) {

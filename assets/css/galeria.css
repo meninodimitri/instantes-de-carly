@@ -2689,6 +2689,33 @@ body.theme-is-dark .auth-kicker-pill {
 .masonry-tile:nth-child(2n) { animation-delay: 0.05s; }
 .masonry-tile:nth-child(3n) { animation-delay: 0.10s; }
 
+.tile-base-img.is-proof-pending {
+  opacity: 0.55;
+  background: var(--surface, #F1ECE1);
+}
+
+.safari-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 12px;
+}
+
+.safari-load-more-btn {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--ink, #1B2733) 18%, transparent);
+  background: var(--surface, #F1ECE1);
+  color: var(--ink, #1B2733);
+  font: 500 0.875rem/1.2 'Plus Jakarta Sans', system-ui, sans-serif;
+  padding: 12px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.safari-load-more-btn:hover {
+  transform: translateY(-1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
