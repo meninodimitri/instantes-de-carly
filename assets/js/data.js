@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-15T16:20:47.673Z",
+  "cmsVersion": "2026-12-15T16:36:50.299Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1391,7 +1391,7 @@ const SITE_DATA = {
         "colorTheme": "amarelinho",
         "gridStyle": "vertical",
         "gridSpacing": "regular",
-        "gridSize": "regular",
+        "gridSize": "large",
         "gridNavStyle": "icons_text",
         "coverLogoVisible": true,
         "coverLogoColor": "auto"
@@ -2124,7 +2124,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:37:28.126Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-12-15T15:37:28.126Z",
@@ -3269,7 +3269,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:27:46.371Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-12-15T15:27:46.372Z",
@@ -4774,7 +4774,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-13T18:58:32.944Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-12-13T18:58:32.944Z",
@@ -5914,7 +5914,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -6869,7 +6869,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -7094,7 +7094,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -7196,7 +7196,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1797351642735,
+      "updatedAt": 1797352605219,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
