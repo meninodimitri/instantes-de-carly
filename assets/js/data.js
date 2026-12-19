@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-19T23:29:54.265Z",
+  "cmsVersion": "2026-12-19T23:56:22.629Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -7508,7 +7508,7 @@ const SITE_DATA = {
       "id": "alb_1794877794021",
       "slug": "amigos",
       "clientName": "Amigos",
-      "title": "Ensaio de Natal",
+      "title": "Ensaio de Natal - Amigos",
       "subtitle": "FORTALEZA, CEARÁ",
       "phase": "delivery",
       "status": "delivered",
@@ -7716,7 +7716,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797722908648,
+      "updatedAt": 1797724579823,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -7844,8 +7844,8 @@ const SITE_DATA = {
     "text": "INSTANTES DE CARLY",
     "pattern": "tiled",
     "opacity": 0.85,
-    "scale": 0.2,
-    "updatedAt": 1797011710965
+    "scale": 0.15,
+    "updatedAt": 1797724517560
   },
   "clientPaymentConfig": {
     "enableMercadoPago": true,
