@@ -531,6 +531,14 @@
     return typeof val === 'string' && val.startsWith('data:');
   }
 
+  function normalizeUploadPath(val) {
+    return typeof val === 'string' ? val.replace(/^(\.\/|\/)+/, '').trim() : '';
+  }
+
+  function isUploadUrl(val) {
+    return normalizeUploadPath(val).startsWith('assets/images/uploads/');
+  }
+
   function cloneAlbumLightweight(alb) {
     if (!alb || typeof alb !== 'object') return alb;
     return {
@@ -651,6 +659,48 @@
             ) {
               merged.coverSrc = cAlb.coverSrc;
               shouldPersistHealedState = true;
+            }
+
+            // Auto-cura de URLs antigas/mortas: se o rascunho local referencia uploads que não existem mais
+            // na versão publicada deste álbum na nuvem (ex.: fotos reenviadas), restaura as URLs vivas da nuvem.
+            if (localHasNewerConfig && Array.isArray(cAlb.photos) && cAlb.photos.length > 0) {
+              const cloudUrlSet = new Set();
+              const cloudByFilename = new Map();
+              cAlb.photos.forEach((cp) => {
+                if (!cp || !cp.originalSrc) return;
+                cloudUrlSet.add(normalizeUploadPath(cp.originalSrc));
+                const fnameKey = String(cp.filename || '').trim().toLowerCase();
+                if (fnameKey && !cloudByFilename.has(fnameKey)) {
+                  cloudByFilename.set(fnameKey, cp.originalSrc);
+                }
+              });
+              if (cAlb.coverSrc) cloudUrlSet.add(normalizeUploadPath(cAlb.coverSrc));
+
+              const hasStalePhotoUrl = Array.isArray(merged.photos) && merged.photos.some(
+                (mp) => mp && isUploadUrl(mp.originalSrc) && !cloudUrlSet.has(normalizeUploadPath(mp.originalSrc))
+              );
+              const hasStaleCoverUrl = isUploadUrl(merged.coverSrc) && !cloudUrlSet.has(normalizeUploadPath(merged.coverSrc));
+
+              if (hasStalePhotoUrl) {
+                const pendingLocal = (merged.photos || []).filter((p) => p && isDataUrl(p.originalSrc));
+                merged.photos = [
+                  ...cAlb.photos.map((p) => (p && typeof p === 'object' ? { ...p } : p)),
+                  ...pendingLocal
+                ];
+                shouldPersistHealedState = true;
+              }
+              if (hasStaleCoverUrl) {
+                const oldCoverNorm = normalizeUploadPath(merged.coverSrc);
+                const oldCoverPhoto = (Array.isArray(localAlb.photos) ? localAlb.photos : []).find(
+                  (p) => p && normalizeUploadPath(p.originalSrc) === oldCoverNorm
+                );
+                const oldFname = String(oldCoverPhoto?.filename || '').trim().toLowerCase();
+                const mappedLiveCover = oldFname && cloudByFilename.has(oldFname)
+                  ? cloudByFilename.get(oldFname)
+                  : null;
+                merged.coverSrc = mappedLiveCover || cAlb.coverSrc || cAlb.photos[0]?.originalSrc || '';
+                shouldPersistHealedState = true;
+              }
             }
 
             // Mescla metadados de fotos (selected / clientNote) sem perder alterações de capa/design
@@ -802,6 +852,8 @@
       const stampNow = opts.updatedAtOverride || Date.now();
       nextState.albums.forEach((alb) => {
         normalizeAlbum(alb);
+        const isTouched = !opts.touchedAlbumId || alb.id === opts.touchedAlbumId;
+        if (!isTouched) return;
         if (opts.isClientAction) {
           alb.clientUpdatedAt = stampNow;
         } else if (!opts.fromCloudSync) {
@@ -1413,12 +1465,28 @@
     return trimmed.replace(/^#/, '').toLowerCase();
   }
 
+  async function clearLocalCache() {
+    try {
+      const db = await openAlbumsDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(STATE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (_) {}
+    try {
+      localStorage.removeItem(STATE_KEY);
+    } catch (_) {}
+  }
+
   window.AlbumsStore = {
     DESIGN_PRESETS,
     getDefaultDesign,
     normalizeAlbum,
     loadState,
     saveState,
+    clearLocalCache,
     subscribe,
     getBrandDefaults,
     createInitialDemoState,

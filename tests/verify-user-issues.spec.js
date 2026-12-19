@@ -739,13 +739,12 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
     await loadMoreBtn.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
 
-    // Ao rolar / clicar em carregar mais, acrescenta o próximo lote
-    if (await loadMoreBtn.isVisible()) {
-      await loadMoreBtn.click();
-      await page.waitForTimeout(200);
+    // Ao rolar, o IntersectionObserver já carrega o próximo lote (ou clica no botão se ainda estiver em 24)
+    if (await tiles.count() <= 24 && await loadMoreBtn.isVisible()) {
+      await loadMoreBtn.click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(250);
     }
-    const expandedCount = await tiles.count();
-    expect(expandedCount).toBeGreaterThan(24);
+    await expect.poll(async () => tiles.count(), { timeout: 5000 }).toBeGreaterThan(24);
 
     // Lightbox abre a prova em Blob URL e fita deslizante limitada (<= 25 miniaturas)
     await tiles.first().locator('.js-open-lb').click();
@@ -794,6 +793,71 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
     });
 
     expect(orderResult.actualFirstId).toBe(orderResult.expectedFirstId);
+  });
+
+  test('17. Auto-cura URLs mortas de uploads no cache local mesmo com updatedAt local maior que cmsVersion', async ({ page }) => {
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(300);
+
+    const expected = await page.evaluate(async () => {
+      const targetAlb = window.SITE_DATA.clientAlbums.find((a) => a.slug === 'formanda') || window.SITE_DATA.clientAlbums[0];
+      const liveCover = targetAlb.coverSrc;
+      const liveFirstSrc = targetAlb.photos[0].originalSrc;
+      const cmsVerMs = Date.parse(window.SITE_DATA.cmsVersion || '') || Date.now();
+      const deadUrl = 'assets/images/uploads/foto-20261218201808-01.jpg';
+
+      const st = await window.AlbumsStore.loadState();
+      const localAlb = st.albums.find((a) => a.id === targetAlb.id);
+      localAlb.coverSrc = deadUrl;
+      localAlb.photos[0].originalSrc = deadUrl;
+      await window.AlbumsStore.saveState(st, {
+        updatedAtOverride: cmsVerMs + 60000,
+        touchedAlbumId: localAlb.id,
+        silent: true
+      });
+      return { id: targetAlb.id, liveCover, liveFirstSrc, deadUrl };
+    });
+
+    await page.reload();
+    await page.waitForTimeout(400);
+
+    const healed = await page.evaluate(async (id) => {
+      const st = await window.AlbumsStore.loadState();
+      const alb = st.albums.find((a) => a.id === id);
+      return {
+        coverSrc: alb.coverSrc,
+        firstPhotoSrc: alb.photos[0].originalSrc
+      };
+    }, expected.id);
+
+    expect(healed.coverSrc).not.toBe(expected.deadUrl);
+    expect(healed.firstPhotoSrc).not.toBe(expected.deadUrl);
+    expect(healed.firstPhotoSrc).toBe(expected.liveFirstSrc);
+  });
+
+  test('18. saveState com touchedAlbumId altera updatedAt apenas do álbum editado', async ({ page }) => {
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(300);
+
+    const res = await page.evaluate(async () => {
+      const st = await window.AlbumsStore.loadState();
+      const alb0 = st.albums[0];
+      const alb1 = st.albums[1];
+      alb0.updatedAt = 1000;
+      alb1.updatedAt = 2000;
+      await window.AlbumsStore.saveState(st, {
+        updatedAtOverride: 5555,
+        touchedAlbumId: alb0.id,
+        silent: true
+      });
+      return {
+        alb0UpdatedAt: alb0.updatedAt,
+        alb1UpdatedAt: alb1.updatedAt
+      };
+    });
+
+    expect(res.alb0UpdatedAt).toBe(5555);
+    expect(res.alb1UpdatedAt).toBe(2000);
   });
 
 });

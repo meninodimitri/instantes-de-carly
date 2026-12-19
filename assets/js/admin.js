@@ -3562,6 +3562,65 @@ function syncGitHubSettingsPanel() {
 function initPublishAndBackupActions() {
   document.getElementById('btn-publish-main')?.addEventListener('click', handleMainPublishClick);
 
+  document.getElementById('btn-sync-from-cloud')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    if (!window.confirm('Deseja sincronizar 100% com a versão publicada na nuvem? Quaisquer rascunhos locais ainda não publicados neste navegador serão substituídos.')) {
+      return;
+    }
+    const labelSpan = btn.querySelector('span') || btn;
+    const prevText = labelSpan.textContent;
+    btn.disabled = true;
+    labelSpan.textContent = 'Sincronizando...';
+
+    try {
+      let freshData = null;
+      try {
+        const res = await fetch(`assets/js/data.js?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          freshData = parseRemoteDataJsText(await res.text());
+        }
+      } catch (_) {}
+      if (!freshData) {
+        freshData = JSON.parse(JSON.stringify(FACTORY_DATA));
+      }
+
+      await clearCmsSnapshots();
+      if (window.AlbumsStore && typeof window.AlbumsStore.clearLocalCache === 'function') {
+        await window.AlbumsStore.clearLocalCache();
+      }
+
+      if (typeof SITE_DATA !== 'undefined' && SITE_DATA) {
+        Object.assign(SITE_DATA, freshData);
+      }
+      if (typeof window !== 'undefined') {
+        window.SITE_DATA = typeof SITE_DATA !== 'undefined' ? SITE_DATA : freshData;
+      }
+
+      cmsData = JSON.parse(JSON.stringify(freshData));
+      loadedBaseCmsVersion = cmsData.cmsVersion || '';
+      isDirty = false;
+      dirtyScopes.clear();
+
+      if (window.AlbumsAdmin && typeof window.AlbumsAdmin.reloadFromServer === 'function') {
+        await window.AlbumsAdmin.reloadFromServer();
+      }
+      renderAllPanels();
+      updateStatusUI();
+
+      const iframe = document.getElementById('cms-preview-iframe');
+      const curSrc = iframe?.getAttribute('src');
+      if (iframe && curSrc) {
+        iframe.src = curSrc;
+      }
+      showToast('Painel sincronizado 100% com a nuvem!', 'success', 4500);
+    } catch (err) {
+      showToast(`Falha ao sincronizar: ${err.message}`, 'error', 5500);
+    } finally {
+      btn.disabled = false;
+      labelSpan.textContent = prevText;
+    }
+  });
+
   document.getElementById('btn-save-test-gh')?.addEventListener('click', async () => {
     const repo = document.getElementById('cfg-gh-repo')?.value || '';
     const branch = document.getElementById('cfg-gh-branch')?.value || 'main';

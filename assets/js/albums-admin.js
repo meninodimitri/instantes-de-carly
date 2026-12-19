@@ -1466,7 +1466,7 @@
       selectedAlbumId = newAlb.id;
       showQuickCreateAlbum = false;
       activeAlbumSubTab = 'photos';
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: newAlb.id });
       syncAdminStateDirty();
       renderAlbumsAdminPanel();
       notifyAdminToast(`Álbum "${clientName}" criado!`);
@@ -1508,8 +1508,10 @@
     }
   }
 
-  async function persistAlbumsStateAndSync(notifyMsg = null) {
-    await window.AlbumsStore.saveState(albumsState);
+  async function persistAlbumsStateAndSync(notifyMsg = null, touchedId = null) {
+    await window.AlbumsStore.saveState(albumsState, {
+      touchedAlbumId: touchedId || selectedAlbumId || undefined
+    });
     syncAdminStateDirty();
     broadcastWatermarkUpdate();
     if (notifyMsg) notifyAdminToast(notifyMsg);
@@ -1524,7 +1526,7 @@
     const debouncedSaveState = () => {
       clearTimeout(liveSaveTimer);
       liveSaveTimer = setTimeout(async () => {
-        await window.AlbumsStore.saveState(albumsState, { silent: true });
+        await window.AlbumsStore.saveState(albumsState, { silent: true, touchedAlbumId: activeAlbum.id });
         syncAdminStateDirty();
       }, 1200);
     };
@@ -1701,7 +1703,7 @@
       if (Array.isArray(activeAlbum.activityLog)) {
         activeAlbum.activityLog = activeAlbum.activityLog.filter((l) => !l.text || (!l.text.includes('117,80') && !l.text.includes('Pagamento aprovado')));
       }
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       renderAlbumsAdminPanel();
       notifyAdminToast('Seleção reaberta e pagamento resetado com sucesso!');
     });
@@ -1739,7 +1741,7 @@
         activeAlbum.paymentOrder.status = 'approved';
         activeAlbum.paymentOrder.paidAt = new Date().toISOString();
       }
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       renderAlbumsAdminPanel();
       notifyAdminToast('Pagamento Pix confirmado!');
 
@@ -1786,7 +1788,7 @@
         }
       }
 
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       renderAlbumsAdminPanel();
       notifyAdminToast(`${files.length} ${files.length === 1 ? 'foto adicionada' : 'fotos adicionadas'} ao álbum.`);
     });
@@ -1798,7 +1800,7 @@
         if (ph) {
           activeAlbum.coverSrc = ph.originalSrc;
           broadcastLiveAlbum({ includePhotos: false, includeCover: true, immediate: true, skipSave: true });
-          await window.AlbumsStore.saveState(albumsState);
+          await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
           syncAdminStateDirty();
           renderAlbumsAdminPanel();
           notifyAdminToast('Foto definida como capa do álbum.');
@@ -1816,7 +1818,7 @@
       if (removed && activeAlbum.coverSrc === removed.originalSrc) {
         activeAlbum.coverSrc = activeAlbum.photos[0]?.originalSrc || '';
       }
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       broadcastLiveAlbum({ includePhotos: true, includeCover: true, immediate: true, skipSave: true });
       syncAdminStateDirty();
       renderAlbumsAdminPanel();
@@ -1825,7 +1827,7 @@
 
     const setOnlySelectedFilter = async (nextVal) => {
       activeAlbum.showOnlySelected = Boolean(nextVal);
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       broadcastLiveAlbum({ includePhotos: true, includeCover: false, immediate: true, skipSave: true });
       syncAdminStateDirty();
       renderAlbumsAdminPanel();
@@ -1896,7 +1898,7 @@
     document.getElementById('btn-unlock-selection')?.addEventListener('click', async () => {
       activeAlbum.selectionLocked = false;
       activeAlbum.status = 'awaiting_selection';
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       renderAlbumsAdminPanel();
       notifyAdminToast('Seleção reaberta para o cliente.');
     });
@@ -1921,7 +1923,7 @@
       clearTimeout(liveSaveTimer);
       broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: true, skipSave: true });
       clearTimeout(liveSaveTimer);
-      await window.AlbumsStore.saveState(albumsState);
+      await window.AlbumsStore.saveState(albumsState, { touchedAlbumId: activeAlbum.id });
       syncAdminStateDirty();
       renderAlbumsAdminPanel();
       if (notifyMsg) notifyAdminToast(notifyMsg);
@@ -2512,6 +2514,12 @@
 
   window.AlbumsAdmin = {
     getState: () => albumsState,
+    reloadFromServer: async () => {
+      albumsState = await window.AlbumsStore.loadState();
+      selectedAlbumId = albumsState.albums?.[0]?.id || null;
+      renderAlbumsAdminPanel();
+      syncPreviewIframeForAlbums();
+    },
     applyPublishedState: async (cleanAlbums, cleanWatermark, cleanPayment, cmsVersionMs) => {
       if (!albumsState) {
         albumsState = await window.AlbumsStore.loadState();
