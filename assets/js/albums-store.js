@@ -721,6 +721,26 @@
           shouldPersistHealedState = true;
         }
       }
+
+      // Alinha ordem dos álbuns com a nuvem (álbuns novos publicados em outro PC aparecem no topo, nunca enterrados no final)
+      if (cloudAlbums.length > 0 && Array.isArray(root.albums) && root.albums.length > 1) {
+        const cloudOrderMap = new Map();
+        cloudAlbums.forEach((cAlb, idx) => {
+          if (cAlb && cAlb.id) cloudOrderMap.set(cAlb.id, idx);
+        });
+        const prevOrderIds = root.albums.map((a) => a && a.id).join('|');
+        const localOnly = root.albums
+          .filter((a) => a && a.id && !cloudOrderMap.has(a.id))
+          .sort((a, b) => getAlbumCreatedAtMs(b) - getAlbumCreatedAtMs(a));
+        const syncedCloud = root.albums
+          .filter((a) => a && a.id && cloudOrderMap.has(a.id))
+          .sort((a, b) => cloudOrderMap.get(a.id) - cloudOrderMap.get(b.id));
+        root.albums = [...localOnly, ...syncedCloud];
+        const nextOrderIds = root.albums.map((a) => a && a.id).join('|');
+        if (nextOrderIds !== prevOrderIds) {
+          shouldPersistHealedState = true;
+        }
+      }
     }
 
     // Sincronização inteligente de watermarkConfig:

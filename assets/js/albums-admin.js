@@ -2408,17 +2408,89 @@
   /* ==========================================================================
      7. INICIALIZAÇÃO E SINCRONIZAÇÃO EM TEMPO REAL
      ========================================================================== */
+  let lastDataRevalidateAt = 0;
+
+  function parseSiteDataFromJs(jsText) {
+    if (!jsText || typeof jsText !== 'string') return null;
+    const marker = 'const SITE_DATA =';
+    const markerIdx = jsText.indexOf(marker);
+    if (markerIdx === -1) return null;
+    const startIdx = jsText.indexOf('{', markerIdx + marker.length);
+    if (startIdx === -1) return null;
+    const footerIdx = jsText.indexOf('\nif (typeof window', startIdx);
+    const searchEnd = footerIdx !== -1 ? footerIdx : jsText.length;
+    const endIdx = jsText.lastIndexOf('}', searchEnd);
+    if (endIdx <= startIdx) return null;
+    return JSON.parse(jsText.slice(startIdx, endIdx + 1));
+  }
+
+  async function revalidateAdminDataFromServer() {
+    const isLocalEnv = new URLSearchParams(window.location.search).get('mockCloud') !== '1'
+      && ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+    if (isLocalEnv) return;
+    const now = Date.now();
+    if (now - lastDataRevalidateAt < 10000) return;
+    lastDataRevalidateAt = now;
+
+    try {
+      const res = await fetch(`assets/js/data.js?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const remoteData = parseSiteDataFromJs(await res.text());
+      if (!remoteData || !remoteData.cmsVersion) return;
+
+      const currentSiteData = typeof SITE_DATA !== 'undefined'
+        ? SITE_DATA
+        : (typeof window !== 'undefined' ? window.SITE_DATA : null);
+      const currentVerMs = Date.parse(currentSiteData?.cmsVersion || '') || 0;
+      const remoteVerMs = Date.parse(remoteData.cmsVersion || '') || 0;
+      if (remoteVerMs <= currentVerMs) return;
+
+      if (typeof SITE_DATA !== 'undefined' && SITE_DATA) {
+        Object.assign(SITE_DATA, remoteData);
+      }
+      if (typeof window !== 'undefined') {
+        window.SITE_DATA = typeof SITE_DATA !== 'undefined' ? SITE_DATA : remoteData;
+      }
+
+      albumsState = await window.AlbumsStore.loadState();
+      if (selectedAlbumId && !albumsState.albums.some((a) => a.id === selectedAlbumId)) {
+        selectedAlbumId = albumsState.albums?.[0]?.id || null;
+      }
+
+      const activeEl = document.activeElement;
+      const panel = document.getElementById('panel-albums');
+      const isTypingInPanel = Boolean(
+        activeEl && panel && panel.contains(activeEl)
+        && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName)
+      );
+
+      if (isTypingInPanel) {
+        updateSidebarBadge();
+        renderSidebarAlbumsSublist();
+      } else {
+        renderAlbumsAdminPanel();
+      }
+    } catch (_) {}
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     albumsState = await window.AlbumsStore.loadState();
     selectedAlbumId = albumsState.albums?.[0]?.id || null;
     renderAlbumsAdminPanel();
 
-    // Consulta nuvem a cada 6 segundos e ao focar a aba (sem exigir Alt+F5)
+    // Consulta nuvem (data.js + seleções/pagamentos) ao abrir, a cada 6s e ao focar a aba
+    revalidateAdminDataFromServer();
     syncCloudPayments();
     setInterval(syncCloudPayments, 6000);
-    window.addEventListener('focus', syncCloudPayments);
+    window.addEventListener('focus', () => {
+      revalidateAdminDataFromServer();
+      syncCloudPayments();
+    });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') syncCloudPayments();
+      if (document.visibilityState === 'visible') {
+        revalidateAdminDataFromServer();
+        syncCloudPayments();
+      }
     });
 
     document.querySelectorAll('.sidebar-tab').forEach((tabBtn) => {
@@ -2426,6 +2498,7 @@
         setTimeout(() => {
           renderSidebarAlbumsSublist();
           syncPreviewIframeForAlbums();
+          revalidateAdminDataFromServer();
           syncCloudPayments();
         }, 20);
       });
@@ -2455,6 +2528,16 @@
       }
       renderAlbumsAdminPanel();
       syncPreviewIframeForAlbums();
+      if (isAlbumsMainTabActive()) {
+        if (activeAlbumSubTab === 'protection') {
+          refreshWatermarkSamplePreview();
+        }
+        const iframe = document.getElementById('cms-preview-iframe');
+        const currentSrc = iframe?.getAttribute('src');
+        if (iframe && currentSrc) {
+          iframe.src = currentSrc;
+        }
+      }
     }
   };
 })();

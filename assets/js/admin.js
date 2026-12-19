@@ -3279,7 +3279,41 @@ async function publishToGitHubAtomic(ghCfg, onProgress = null) {
   );
   if (!updateRefRes.ok) throw new Error(`Falha ao finalizar publicação na branch principal (HTTP ${updateRefRes.status}).`);
 
-  return { uploadedPhotos: pendingBlobs.length, cleanPayload };
+  return {
+    uploadedPhotos: pendingBlobs.length,
+    firstUploadedPath: pendingBlobs[0]?.path || null,
+    cleanPayload
+  };
+}
+
+async function waitForVercelDeployReady(expectedCmsVersion, sampleImagePath, onProgress, maxWaitMs = 150000) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < maxWaitMs) {
+    const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
+    if (typeof onProgress === 'function') {
+      onProgress(`Aguardando site atualizar (${elapsedSec}s)...`);
+    }
+    try {
+      const dataRes = await fetch(`assets/js/data.js?t=${Date.now()}`, { cache: 'no-store' });
+      if (dataRes.ok) {
+        const text = await dataRes.text();
+        if (!expectedCmsVersion || text.includes(expectedCmsVersion)) {
+          if (!sampleImagePath) {
+            return true;
+          }
+          const imgRes = await fetch(`${sampleImagePath}?t=${Date.now()}`, {
+            method: 'HEAD',
+            cache: 'no-store'
+          });
+          if (imgRes.ok) {
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    await new Promise((r) => setTimeout(r, 4000));
+  }
+  return false;
 }
 
 function cleanSyncedGoogleReviewText(rawText) {
@@ -3428,9 +3462,23 @@ async function handleMainPublishClick() {
         if (label) label.textContent = msg;
       });
       const publishedPayload = (result && result.cleanPayload) ? result.cleanPayload : cmsData;
-      // Em produção (fora do localhost), já adota os caminhos limpos publicados
+      let deployLive = true;
+      // Em produção (fora do localhost), aguarda o deploy da Vercel liberar as fotos novas antes de trocar o preview
       if (!isLocalhost && result && result.cleanPayload) {
+        deployLive = await waitForVercelDeployReady(
+          result.cleanPayload.cmsVersion,
+          result.firstUploadedPath || null,
+          (msg) => {
+            if (label) label.textContent = msg;
+          }
+        );
         cmsData = result.cleanPayload;
+        if (typeof SITE_DATA !== 'undefined' && SITE_DATA) {
+          Object.assign(SITE_DATA, result.cleanPayload);
+        }
+        if (typeof window !== 'undefined' && window.SITE_DATA) {
+          window.SITE_DATA = typeof SITE_DATA !== 'undefined' ? SITE_DATA : result.cleanPayload;
+        }
         const publishedVerMs = Date.parse(cmsData.cmsVersion) || Date.now();
         try {
           if (window.AlbumsAdmin && typeof window.AlbumsAdmin.applyPublishedState === 'function') {
@@ -3462,7 +3510,11 @@ async function handleMainPublishClick() {
       loadedBaseCmsVersion = cmsData.cmsVersion || loadedBaseCmsVersion;
       dirtyScopes.clear();
       updateStatusUI();
-      showToast('Publicado com sucesso! O site oficial e as galerias estarão atualizados em ~15 segundos.', 'success', 6000);
+      if (deployLive) {
+        showToast('Publicado com sucesso! Suas fotos já estão no ar no site oficial e nas galerias.', 'success', 6000);
+      } else {
+        showToast('Publicado no GitHub! O servidor ainda está concluindo o envio das fotos — recarregue o preview em ~30 segundos.', 'info', 7500);
+      }
     } else {
       // Modo local (localhost sem GitHub): grava localmente e avisa outras abas abertas imediatamente
       await writeCmsSnapshot('local_published', cmsData);

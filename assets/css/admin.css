@@ -1358,20 +1358,20 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 280px;
+  max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(231, 195, 120, 0.28) transparent;
+  scrollbar-color: rgba(231, 195, 120, 0.45) transparent;
   transition: max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin 0.2s ease;
 }
 
 .sidebar-albums-sublist::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 
 .sidebar-albums-sublist::-webkit-scrollbar-thumb {
-  background: rgba(231, 195, 120, 0.28);
+  background: rgba(231, 195, 120, 0.45);
   border-radius: 4px;
 }
 

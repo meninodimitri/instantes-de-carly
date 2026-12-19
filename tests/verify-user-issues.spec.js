@@ -765,4 +765,35 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
     await expect(page.locator('#safari-load-more-wrap')).toHaveCount(0);
   });
 
+  test('16. Novo álbum publicado na nuvem aparece no topo (índice 0) mesmo com álbuns antigos no IndexedDB', async ({ page }) => {
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(300);
+
+    const orderResult = await page.evaluate(async () => {
+      const state = await window.AlbumsStore.loadState();
+      // Remove o primeiro álbum da nuvem do IndexedDB local para simular outro PC que ainda não o tinha
+      const newestCloudAlb = window.SITE_DATA.clientAlbums[0];
+      state.albums = state.albums.filter((a) => a.id !== newestCloudAlb.id);
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open('instantes_carly_albums_db_v2', 1);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('albums_state', 'readwrite');
+        tx.objectStore('albums_state').put(state, 'studio_albums_root');
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+
+      const reloaded = await window.AlbumsStore.loadState();
+      return {
+        expectedFirstId: newestCloudAlb.id,
+        actualFirstId: reloaded.albums[0]?.id
+      };
+    });
+
+    expect(orderResult.actualFirstId).toBe(orderResult.expectedFirstId);
+  });
+
 });
