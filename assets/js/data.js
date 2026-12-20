@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-19T23:56:22.629Z",
+  "cmsVersion": "2026-12-20T00:00:45.702Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1362,6 +1362,111 @@ const SITE_DATA = {
     ]
   },
   "clientAlbums": [
+    {
+      "id": "alb_1797724832081",
+      "slug": "skdsfkdsfikkfjk",
+      "clientName": "skdsfkdsfikkfjk",
+      "title": "Ensaio — skdsfkdsfikkfjk",
+      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
+      "phase": "proofing",
+      "status": "awaiting_selection",
+      "protectionLevel": "watermark",
+      "watermarkEnabled": true,
+      "passwordEnabled": true,
+      "password": "3063",
+      "pinEnabled": false,
+      "downloadPin": "",
+      "packageName": "Ensaio Autoral",
+      "packageIncluded": 12,
+      "extrasEnabled": true,
+      "extraPhotoPrice": 25,
+      "allowHighResDownload": true,
+      "allowWebDownload": true,
+      "welcomeMessage": "Olá, skdsfkdsfikkfjk! Escolham com carinho suas fotografias favoritas.",
+      "coverSrc": "assets/images/uploads/foto-20261220000045-01.jpg",
+      "coverFocal": "50% 35%",
+      "design": {
+        "coverStyle": "centro",
+        "typography": "carly",
+        "colorTheme": "amarelinho",
+        "gridStyle": "vertical",
+        "gridSpacing": "regular",
+        "gridSize": "regular",
+        "gridNavStyle": "icons_text",
+        "coverLogoVisible": true,
+        "coverLogoColor": "auto"
+      },
+      "photos": [
+        {
+          "id": "ph_1797724841901_0",
+          "filename": "IMG__2914.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-01.jpg"
+        },
+        {
+          "id": "ph_1797724841936_1",
+          "filename": "IMG__2916.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-02.jpg"
+        },
+        {
+          "id": "ph_1797724841977_2",
+          "filename": "IMG__2922.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-03.jpg"
+        },
+        {
+          "id": "ph_1797724842011_3",
+          "filename": "IMG__2925.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-04.jpg"
+        },
+        {
+          "id": "ph_1797724842048_4",
+          "filename": "IMG__2946.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-05.jpg"
+        },
+        {
+          "id": "ph_1797724842078_5",
+          "filename": "IMG__2999.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-06.jpg"
+        },
+        {
+          "id": "ph_1797724842137_6",
+          "filename": "IMG_2887.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-07.jpg"
+        },
+        {
+          "id": "ph_1797724842191_7",
+          "filename": "IMG_2889.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-08.jpg"
+        },
+        {
+          "id": "ph_1797724842258_8",
+          "filename": "IMG_2890.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-09.jpg"
+        },
+        {
+          "id": "ph_1797724842327_9",
+          "filename": "IMG_2891.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261220000045-10.jpg"
+        }
+      ],
+      "selectedIds": [],
+      "photoComments": {},
+      "deliveryFavorites": [],
+      "selectionLocked": false,
+      "paymentOrder": null,
+      "createdAt": "2026-12-20T00:00:32.081Z",
+      "updatedAt": 1797724842327,
+      "activityLog": [
+        {
+          "at": "2026-12-20T00:00:32.081Z",
+          "type": "created",
+          "text": "Álbum criado no painel."
+        }
+      ],
+      "antiPrintEnabled": true,
+      "showOnlySelected": false,
+      "coverKicker": "GALERIA OFICIAL EM ALTA RESOLUÇÃO",
+      "coverAuthor": "Carliane Carvalho"
+    },
     {
       "id": "alb_1797623980333",
       "slug": "formanda",
@@ -7845,7 +7950,7 @@ const SITE_DATA = {
     "pattern": "tiled",
     "opacity": 0.85,
     "scale": 0.15,
-    "updatedAt": 1797724517560
+    "updatedAt": 1797724759455
   },
   "clientPaymentConfig": {
     "enableMercadoPago": true,
