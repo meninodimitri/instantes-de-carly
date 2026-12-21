@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-21T01:22:12.148Z",
+  "cmsVersion": "2026-12-21T16:35:16.961Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1377,6 +1377,311 @@ const SITE_DATA = {
   },
   "clientAlbums": [
     {
+      "id": "alb_1797870130638",
+      "slug": "mirela",
+      "clientName": "Mirela",
+      "title": "Ensaio de Natal",
+      "subtitle": "FORTALEZA, CEARÁ",
+      "phase": "delivery",
+      "status": "delivered",
+      "protectionLevel": "watermark",
+      "watermarkEnabled": true,
+      "passwordEnabled": true,
+      "password": "3676",
+      "pinEnabled": false,
+      "downloadPin": "",
+      "packageName": "Ensaio Autoral",
+      "packageIncluded": 50,
+      "extrasEnabled": false,
+      "extraPhotoPrice": 25,
+      "allowHighResDownload": true,
+      "allowWebDownload": true,
+      "welcomeMessage": "Aproveitem com carinho seus registros favoritos.",
+      "coverSrc": "assets/images/uploads/foto-20261221163517-01.jpg",
+      "coverFocal": "47% 62%",
+      "design": {
+        "coverStyle": "esquerda",
+        "typography": "cinema",
+        "colorTheme": "amarelinho",
+        "gridStyle": "vertical",
+        "gridSpacing": "regular",
+        "gridSize": "regular",
+        "gridNavStyle": "icons_text",
+        "coverLogoVisible": true,
+        "coverLogoColor": "auto"
+      },
+      "photos": [
+        {
+          "id": "ph_1797870860720_0",
+          "filename": "IMG_1090.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-02.jpg"
+        },
+        {
+          "id": "ph_1797870860795_1",
+          "filename": "IMG_1092.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-03.jpg"
+        },
+        {
+          "id": "ph_1797870860890_2",
+          "filename": "IMG_1099.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-04.jpg"
+        },
+        {
+          "id": "ph_1797870860943_3",
+          "filename": "IMG_1128.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-05.jpg"
+        },
+        {
+          "id": "ph_1797870861001_4",
+          "filename": "IMG_1133.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-06.jpg"
+        },
+        {
+          "id": "ph_1797870861062_5",
+          "filename": "IMG_1137.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-07.jpg"
+        },
+        {
+          "id": "ph_1797870861136_6",
+          "filename": "IMG_1166.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-08.jpg"
+        },
+        {
+          "id": "ph_1797870861213_7",
+          "filename": "IMG_1186.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-09.jpg"
+        },
+        {
+          "id": "ph_1797870861293_8",
+          "filename": "IMG_1193.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-10.jpg"
+        },
+        {
+          "id": "ph_1797870861361_9",
+          "filename": "IMG_1210.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-11.jpg"
+        },
+        {
+          "id": "ph_1797870861421_10",
+          "filename": "IMG_1223.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-12.jpg"
+        },
+        {
+          "id": "ph_1797870861484_11",
+          "filename": "IMG_1229.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-13.jpg"
+        },
+        {
+          "id": "ph_1797870861544_12",
+          "filename": "IMG_1239.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-14.jpg"
+        },
+        {
+          "id": "ph_1797870861604_13",
+          "filename": "IMG_1252.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-15.jpg"
+        },
+        {
+          "id": "ph_1797870861666_14",
+          "filename": "IMG_1253.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-16.jpg"
+        },
+        {
+          "id": "ph_1797870861724_15",
+          "filename": "IMG_1281.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-17.jpg"
+        },
+        {
+          "id": "ph_1797870861782_16",
+          "filename": "IMG_1296.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-18.jpg"
+        },
+        {
+          "id": "ph_1797870861847_17",
+          "filename": "IMG_1310.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-19.jpg"
+        },
+        {
+          "id": "ph_1797870861913_18",
+          "filename": "IMG_1311.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-20.jpg"
+        },
+        {
+          "id": "ph_1797870861973_19",
+          "filename": "IMG_1327.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-21.jpg"
+        },
+        {
+          "id": "ph_1797870862033_20",
+          "filename": "IMG_1333.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-22.jpg"
+        },
+        {
+          "id": "ph_1797870862091_21",
+          "filename": "IMG_1337.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-23.jpg"
+        },
+        {
+          "id": "ph_1797870862145_22",
+          "filename": "IMG_1351.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-01.jpg"
+        },
+        {
+          "id": "ph_1797870862196_23",
+          "filename": "IMG_1355.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-24.jpg"
+        },
+        {
+          "id": "ph_1797870862258_24",
+          "filename": "IMG_1362.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-25.jpg"
+        },
+        {
+          "id": "ph_1797870862317_25",
+          "filename": "IMG_1392.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-26.jpg"
+        },
+        {
+          "id": "ph_1797870862376_26",
+          "filename": "IMG_1395.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-27.jpg"
+        },
+        {
+          "id": "ph_1797870862442_27",
+          "filename": "IMG_1397.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-28.jpg"
+        },
+        {
+          "id": "ph_1797870862513_28",
+          "filename": "IMG_1399.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-29.jpg"
+        },
+        {
+          "id": "ph_1797870862588_29",
+          "filename": "IMG_1421.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-30.jpg"
+        },
+        {
+          "id": "ph_1797870862665_30",
+          "filename": "IMG_1432.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-31.jpg"
+        },
+        {
+          "id": "ph_1797870862739_31",
+          "filename": "IMG_1433 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-32.jpg"
+        },
+        {
+          "id": "ph_1797870862809_32",
+          "filename": "IMG_1451 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-33.jpg"
+        },
+        {
+          "id": "ph_1797870862863_33",
+          "filename": "IMG_1453 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-34.jpg"
+        },
+        {
+          "id": "ph_1797870862926_34",
+          "filename": "IMG_1454 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-35.jpg"
+        },
+        {
+          "id": "ph_1797870862988_35",
+          "filename": "IMG_1468.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-36.jpg"
+        },
+        {
+          "id": "ph_1797870863049_36",
+          "filename": "IMG_1469.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-37.jpg"
+        },
+        {
+          "id": "ph_1797870863131_37",
+          "filename": "IMG_1473 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-38.jpg"
+        },
+        {
+          "id": "ph_1797870863214_38",
+          "filename": "IMG_1482 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-39.jpg"
+        },
+        {
+          "id": "ph_1797870863280_39",
+          "filename": "IMG_1483 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-40.jpg"
+        },
+        {
+          "id": "ph_1797870863346_40",
+          "filename": "IMG_1508.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-41.jpg"
+        },
+        {
+          "id": "ph_1797870863421_41",
+          "filename": "IMG_1514.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-42.jpg"
+        },
+        {
+          "id": "ph_1797870863507_42",
+          "filename": "IMG_1535.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-43.jpg"
+        },
+        {
+          "id": "ph_1797870863564_43",
+          "filename": "IMG_1544.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-44.jpg"
+        },
+        {
+          "id": "ph_1797870863648_44",
+          "filename": "IMG_1574.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-45.jpg"
+        },
+        {
+          "id": "ph_1797870863711_45",
+          "filename": "IMG_1590 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-46.jpg"
+        },
+        {
+          "id": "ph_1797870863775_46",
+          "filename": "IMG_1610.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-47.jpg"
+        },
+        {
+          "id": "ph_1797870863842_47",
+          "filename": "IMG_1616 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-48.jpg"
+        },
+        {
+          "id": "ph_1797870863910_48",
+          "filename": "IMG_1640 (1).jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-49.jpg"
+        },
+        {
+          "id": "ph_1797870863970_49",
+          "filename": "IMG_1667.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261221163517-50.jpg"
+        }
+      ],
+      "selectedIds": [],
+      "photoComments": {},
+      "deliveryFavorites": [],
+      "selectionLocked": false,
+      "paymentOrder": null,
+      "createdAt": "2026-12-21T16:22:10.638Z",
+      "updatedAt": 1797870905605,
+      "activityLog": [
+        {
+          "at": "2026-12-21T16:22:10.638Z",
+          "type": "created",
+          "text": "Álbum criado no painel."
+        }
+      ],
+      "antiPrintEnabled": true,
+      "showOnlySelected": false,
+      "coverKicker": "06/Dezembro/2026",
+      "coverAuthor": "Carliane Carvalho"
+    },
+    {
       "id": "alb_1797725048706",
       "slug": "caroline-viana",
       "clientName": "Caroline Viana",
@@ -2073,7 +2378,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-20T00:04:08.706Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-20T00:04:08.706Z",
@@ -2533,7 +2838,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T19:59:40.333Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-18T19:59:40.333Z",
@@ -3958,7 +4263,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T14:56:58.702Z",
-      "updatedAt": 1797816129769,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-18T14:56:58.703Z",
@@ -4733,7 +5038,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:37:28.126Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-15T15:37:28.126Z",
@@ -5878,7 +6183,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:27:46.371Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-15T15:27:46.372Z",
@@ -7491,7 +7796,7 @@ const SITE_DATA = {
         "createdAt": "2026-12-18T23:49:50.101Z"
       },
       "createdAt": "2026-12-13T18:58:32.944Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-13T18:58:32.944Z",
@@ -8631,7 +8936,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -9586,7 +9891,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -9811,7 +10116,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -9913,7 +10218,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1797815186828,
+      "updatedAt": 1797816132148,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
