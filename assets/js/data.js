@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-21T01:06:26.828Z",
+  "cmsVersion": "2026-12-21T01:22:12.148Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -2073,7 +2073,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-20T00:04:08.706Z",
-      "updatedAt": 1797725322600,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-12-20T00:04:08.706Z",
@@ -2533,7 +2533,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T19:59:40.333Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-12-18T19:59:40.333Z",
@@ -2551,7 +2551,7 @@ const SITE_DATA = {
       "slug": "formatura-emeef-washington-soares",
       "clientName": "Formatura EMEEF Washington Soares",
       "title": "Formatura EMEEF Washington Soares",
-      "subtitle": "FORTALEZA, CEARÁ & REGIÃO METROPOLITANA",
+      "subtitle": "FORTALEZA, CEARÁ",
       "phase": "delivery",
       "status": "delivered",
       "protectionLevel": "watermark",
@@ -3958,7 +3958,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T14:56:58.702Z",
-      "updatedAt": 1797815072451,
+      "updatedAt": 1797816129769,
       "activityLog": [
         {
           "at": "2026-12-18T14:56:58.703Z",
@@ -4733,7 +4733,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:37:28.126Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-12-15T15:37:28.126Z",
@@ -5878,7 +5878,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:27:46.371Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-12-15T15:27:46.372Z",
@@ -7491,7 +7491,7 @@ const SITE_DATA = {
         "createdAt": "2026-12-18T23:49:50.101Z"
       },
       "createdAt": "2026-12-13T18:58:32.944Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-12-13T18:58:32.944Z",
@@ -8631,7 +8631,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -9586,7 +9586,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -9811,7 +9811,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -9913,7 +9913,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1797725031194,
+      "updatedAt": 1797815186828,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
