@@ -597,19 +597,37 @@
         );
       }
     } else {
-      // Purga imediatamente qualquer álbum demo residual do cache local / IndexedDB
-      root.albums = root.albums.filter((a) => a && a.id && !a.id.startsWith('alb_demo_'));
+      // Purga imediatamente qualquer álbum demo residual e deduplica IDs repetidos do cache local / IndexedDB
+      const seenLocalIds = new Set();
+      const beforeDedupLen = root.albums.length;
+      root.albums = root.albums.filter((a) => {
+        if (!a || !a.id || a.id.startsWith('alb_demo_')) return false;
+        if (seenLocalIds.has(a.id)) return false;
+        seenLocalIds.add(a.id);
+        return true;
+      });
+      if (root.albums.length !== beforeDedupLen) {
+        shouldPersistHealedState = true;
+      }
       const rawCmsVer = activeSiteData && activeSiteData.cmsVersion;
       const cmsVersionMs = typeof rawCmsVer === 'number'
         ? rawCmsVer
         : (Date.parse(String(rawCmsVer || '')) || 0);
+      const cloudIdSet = new Set(cloudAlbums.map((a) => a && a.id).filter(Boolean));
 
       if (cloudAlbums.length > 0) {
         // Mescla álbuns centrais do SITE_DATA preservando edições locais mais recentes do Admin
         cloudAlbums.forEach((cAlb) => {
           if (cAlb.id && cAlb.id.startsWith('alb_demo_')) return;
           if (cAlb.id && deletedIds.has(cAlb.id)) return;
-          const existingIdx = root.albums.findIndex((a) => a.id === cAlb.id || (cAlb.slug && a.slug === cAlb.slug));
+          // Prioriza igualdade exata de ID para impedir que dois álbuns ativos com o mesmo slug se sobrescrevam
+          let existingIdx = root.albums.findIndex((a) => a && a.id && cAlb.id && a.id === cAlb.id);
+          if (existingIdx === -1 && cAlb.slug) {
+            // Fallback por slug apenas contra um álbum local cujo ID não exista mais na nuvem (excluído e recriado)
+            existingIdx = root.albums.findIndex(
+              (a) => a && a.slug && a.slug === cAlb.slug && (!a.id || !cloudIdSet.has(a.id))
+            );
+          }
           if (existingIdx === -1) {
             root.albums.push(cloneAlbumLightweight(cAlb));
           } else {

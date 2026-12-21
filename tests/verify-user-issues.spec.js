@@ -721,7 +721,8 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
 
   test('14. Modo econômico exclusivo para Safari/iOS renderiza em lotes de 24 e gera provas blob sob demanda', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${BASE_URL}/galeria?id=mirela&preview=1&safariMode=1`);
+    // Abre explicitamente o álbum de 290 fotos em Fase 1 (proofing) para validar provas blob sob demanda
+    await page.goto(`${BASE_URL}/galeria?id=alb_1797188312944&preview=1&safariMode=1`);
 
     const tiles = page.locator('#gallery-grid .masonry-tile');
     await expect(tiles.first()).toBeVisible({ timeout: 10000 });
@@ -858,6 +859,81 @@ test.describe('Validação Rigorosa das Correções do Usuário', () => {
 
     expect(res.alb0UpdatedAt).toBe(5555);
     expect(res.alb1UpdatedAt).toBe(2000);
+  });
+
+  test('19. Dois álbuns com o mesmo slug não se sobrescrevem no F5, cura duplicata e /galeria?id=mirela abre o mais novo sem senha', async ({ page }) => {
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(300);
+
+    // Simula IndexedDB já corrompido com duas cópias do álbum antigo (alb_1797188312944, 290 fotos)
+    await page.evaluate(async () => {
+      const st = await window.AlbumsStore.loadState();
+      const oldMirela = window.SITE_DATA.clientAlbums.find((a) => a.id === 'alb_1797188312944');
+      if (oldMirela) {
+        st.albums = [
+          JSON.parse(JSON.stringify(oldMirela)),
+          JSON.parse(JSON.stringify(oldMirela)),
+          ...st.albums.filter((a) => a.slug !== 'mirela')
+        ];
+        const db = await new Promise((resolve, reject) => {
+          const req = indexedDB.open('instantes_carly_albums_db_v2', 1);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('albums_state', 'readwrite');
+          tx.objectStore('albums_state').put(st, 'studio_albums_root');
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    });
+
+    await page.reload();
+    await page.waitForTimeout(400);
+
+    const check = await page.evaluate(async () => {
+      const st = await window.AlbumsStore.loadState();
+      const mirelas = st.albums.filter((a) => a.slug === 'mirela');
+      const ids = st.albums.map((a) => a.id);
+      return {
+        firstId: st.albums[0]?.id,
+        firstPhotosCount: (st.albums[0]?.photos || []).length,
+        mirelaIds: mirelas.map((a) => a.id),
+        hasDuplicateIds: new Set(ids).size !== ids.length
+      };
+    });
+
+    expect(check.hasDuplicateIds).toBe(false);
+    expect(check.firstId).toBe('alb_1797870130638');
+    expect(check.firstPhotosCount).toBe(50);
+    expect(check.mirelaIds).toContain('alb_1797870130638');
+    expect(check.mirelaIds).toContain('alb_1797188312944');
+
+    // Abrindo o link público /galeria?id=mirela, deve abrir o álbum novo (50 fotos, sem senha) direto!
+    await page.goto(`${BASE_URL}/galeria?id=mirela`);
+    await expect(page.locator('#pw-gate-view')).toBeHidden({ timeout: 5000 });
+    await expect(page.locator('#album-view')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#toolbar-count-label')).toContainText('50');
+  });
+
+  test('20. Criar novo álbum com nome repetido gera slug único (mirela-2) automaticamente', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto(`${BASE_URL}/admin?local=1&mockCloud=1`);
+    await page.waitForTimeout(400);
+    const btnLocal = page.locator('#btn-enter-local');
+    if (await btnLocal.isVisible()) await btnLocal.click();
+
+    await page.locator('#tab-btn-albums').click();
+    await page.waitForTimeout(300);
+    await page.locator('#btn-sidebar-new-album').click();
+    await page.locator('#quick-alb-client-input').fill('Mirela');
+    await page.locator('#quick-alb-pkg-input').fill('20');
+    await page.locator('#btn-confirm-quick-create').click();
+    await page.waitForTimeout(400);
+
+    const createdSlug = await page.evaluate(() => window.AlbumsAdmin.getState().albums[0]?.slug);
+    expect(createdSlug).toBe('mirela-2');
   });
 
 });

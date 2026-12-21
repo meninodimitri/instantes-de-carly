@@ -52,6 +52,19 @@
       .replace(/^-+|-+$/g, '') || `album-${Date.now().toString().slice(-4)}`;
   }
 
+  function ensureUniqueAlbumSlug(rawSlug, excludeAlbumId = null) {
+    const base = slugify(rawSlug);
+    const used = new Set(
+      (albumsState?.albums || [])
+        .filter((a) => a && a.id !== excludeAlbumId && a.slug)
+        .map((a) => String(a.slug).toLowerCase().trim())
+    );
+    if (!used.has(base)) return base;
+    let n = 2;
+    while (used.has(`${base}-${n}`)) n++;
+    return `${base}-${n}`;
+  }
+
   function parseFocalCoords(focalStr) {
     const m = String(focalStr || '50% 35%').match(/([\d.]+)%\s+([\d.]+)%/);
     if (!m) return { x: 50, y: 35 };
@@ -1046,6 +1059,12 @@
     const extrasOn = activeAlbum.extrasEnabled !== false;
     const pinOn = Boolean(activeAlbum.pinEnabled && activeAlbum.downloadPin) || activeAlbum.pinEnabled === true;
     const payCfg = albumsState.paymentConfig || {};
+    const curSlugNorm = String(activeAlbum.slug || '').toLowerCase().trim();
+    const hasDuplicateSlug = Boolean(
+      curSlugNorm && (albumsState.albums || []).some(
+        (a) => a && a.id !== activeAlbum.id && String(a.slug || '').toLowerCase().trim() === curSlugNorm
+      )
+    );
 
     return `
       <div class="alb-card-clean">
@@ -1057,6 +1076,7 @@
           <div class="field-group">
             <label class="field-label">Código do Link (/galeria?id=...)</label>
             <input type="text" id="alb-in-slug" class="cms-input" value="${escapeHtml(activeAlbum.slug)}" />
+            ${hasDuplicateSlug ? `<div class="field-hint" style="color:#B45309;font-weight:600;margin-top:4px;">⚠️ Outro álbum também usa "/${escapeHtml(activeAlbum.slug)}". Altere este código ou exclua o álbum antigo para evitar conflito no link.</div>` : ''}
           </div>
         </div>
 
@@ -1426,7 +1446,7 @@
         nameInput?.focus();
         return;
       }
-      const slug = slugify(clientName);
+      const slug = ensureUniqueAlbumSlug(clientName);
       const newAlb = window.AlbumsStore.normalizeAlbum({
         id: `alb_${Date.now()}`,
         slug,
@@ -1643,7 +1663,17 @@
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', () => broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: false }));
-        el.addEventListener('change', () => broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: true }));
+        el.addEventListener('change', () => {
+          if (id === 'alb-in-slug') {
+            const desiredSlug = slugify(el.value || activeAlbum.clientName);
+            const uniqueSlug = ensureUniqueAlbumSlug(el.value || activeAlbum.clientName, activeAlbum.id);
+            if (uniqueSlug !== desiredSlug) {
+              el.value = uniqueSlug;
+              notifyAdminToast(`O link já está em uso por outro álbum — ajustado para "/${uniqueSlug}".`);
+            }
+          }
+          broadcastLiveAlbum({ includePhotos: false, includeCover: false, immediate: true });
+        });
       }
     });
 
