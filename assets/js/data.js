@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-21T16:39:47.756Z",
+  "cmsVersion": "2026-12-21T16:58:21.459Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1386,7 +1386,7 @@ const SITE_DATA = {
       "status": "delivered",
       "protectionLevel": "watermark",
       "watermarkEnabled": true,
-      "passwordEnabled": true,
+      "passwordEnabled": false,
       "password": "8535",
       "pinEnabled": false,
       "downloadPin": "",
@@ -1668,7 +1668,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-21T16:22:10.638Z",
-      "updatedAt": 1797871185776,
+      "updatedAt": 1797872297574,
       "activityLog": [
         {
           "at": "2026-12-21T16:22:10.638Z",
@@ -10245,7 +10245,7 @@ const SITE_DATA = {
     "pattern": "tiled",
     "opacity": 0.85,
     "scale": 0.15,
-    "updatedAt": 1797724759455
+    "updatedAt": 1797872238660
   },
   "clientPaymentConfig": {
     "enableMercadoPago": true,
