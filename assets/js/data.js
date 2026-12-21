@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-21T16:58:21.459Z",
+  "cmsVersion": "2026-12-21T17:03:18.490Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -10245,7 +10245,7 @@ const SITE_DATA = {
     "pattern": "tiled",
     "opacity": 0.85,
     "scale": 0.15,
-    "updatedAt": 1797872238660
+    "updatedAt": 1797872558203
   },
   "clientPaymentConfig": {
     "enableMercadoPago": true,
