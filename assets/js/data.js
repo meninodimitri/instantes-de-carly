@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-24T15:11:58.398Z",
+  "cmsVersion": "2026-12-24T15:15:40.999Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1400,7 +1400,7 @@ const SITE_DATA = {
       "coverSrc": "assets/images/uploads/foto-20261224151158-01.jpg",
       "coverFocal": "50% 35%",
       "design": {
-        "coverStyle": "centro",
+        "coverStyle": "esquerda",
         "typography": "carly",
         "colorTheme": "amarelinho",
         "gridStyle": "vertical",
@@ -1493,7 +1493,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-24T15:08:06.331Z",
-      "updatedAt": 1798125104660,
+      "updatedAt": 1798125335449,
       "activityLog": [
         {
           "at": "2026-12-24T15:08:06.333Z",
@@ -1798,7 +1798,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-21T16:22:10.638Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-12-21T16:22:10.638Z",
@@ -2259,7 +2259,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T19:59:40.333Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-12-18T19:59:40.333Z",
@@ -3685,7 +3685,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T14:56:58.702Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-12-18T14:56:58.703Z",
@@ -4461,7 +4461,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:37:28.126Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-12-15T15:37:28.126Z",
@@ -5607,7 +5607,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:27:46.371Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-12-15T15:27:46.372Z",
@@ -6748,7 +6748,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -7704,7 +7704,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -7930,7 +7930,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -8033,7 +8033,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1798124858850,
+      "updatedAt": 1798125118398,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
