@@ -5,7 +5,7 @@
  */
 
 const SITE_DATA = {
-  "cmsVersion": "2026-12-24T15:15:40.999Z",
+  "cmsVersion": "2026-12-24T15:20:58.505Z",
   "brand": {
     "name": "Instantes de Carly",
     "founder": "Carliane Carvalho (Carly)",
@@ -1397,8 +1397,8 @@ const SITE_DATA = {
       "allowHighResDownload": true,
       "allowWebDownload": true,
       "welcomeMessage": "Aproveite com carinho seus registros do natal de 2026.",
-      "coverSrc": "assets/images/uploads/foto-20261224151158-01.jpg",
-      "coverFocal": "50% 35%",
+      "coverSrc": "assets/images/uploads/foto-20261224151158-15.jpg",
+      "coverFocal": "49% 81%",
       "design": {
         "coverStyle": "esquerda",
         "typography": "carly",
@@ -1420,11 +1420,6 @@ const SITE_DATA = {
           "id": "ph_1798124897577_1",
           "filename": "IMG__2925.jpg",
           "originalSrc": "assets/images/uploads/foto-20261224151158-03.jpg"
-        },
-        {
-          "id": "ph_1798124897654_2",
-          "filename": "IMG__2946.jpg",
-          "originalSrc": "assets/images/uploads/foto-20261224151158-04.jpg"
         },
         {
           "id": "ph_1798124897810_3",
@@ -1485,6 +1480,11 @@ const SITE_DATA = {
           "id": "ph_1798124899724_14",
           "filename": "IMG_3200.jpg",
           "originalSrc": "assets/images/uploads/foto-20261224151158-01.jpg"
+        },
+        {
+          "id": "ph_1798125617511_0",
+          "filename": "IMG__2946.jpg",
+          "originalSrc": "assets/images/uploads/foto-20261224152058-01.jpg"
         }
       ],
       "selectedIds": [],
@@ -1493,7 +1493,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-24T15:08:06.331Z",
-      "updatedAt": 1798125335449,
+      "updatedAt": 1798125652015,
       "activityLog": [
         {
           "at": "2026-12-24T15:08:06.333Z",
@@ -1798,7 +1798,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-21T16:22:10.638Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-12-21T16:22:10.638Z",
@@ -2259,7 +2259,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T19:59:40.333Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-12-18T19:59:40.333Z",
@@ -3685,7 +3685,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-18T14:56:58.702Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-12-18T14:56:58.703Z",
@@ -4461,7 +4461,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:37:28.126Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-12-15T15:37:28.126Z",
@@ -5607,7 +5607,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-15T15:27:46.371Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-12-15T15:27:46.372Z",
@@ -6748,7 +6748,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-12-12T22:24:47.218Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-12-12T22:24:47.218Z",
@@ -7704,7 +7704,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-20T22:57:33.271Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-11-20T22:57:33.271Z",
@@ -7930,7 +7930,7 @@ const SITE_DATA = {
       "selectionLocked": false,
       "paymentOrder": null,
       "createdAt": "2026-11-17T01:09:54.021Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-11-17T01:09:54.021Z",
@@ -8033,7 +8033,7 @@ const SITE_DATA = {
         "createdAt": "2026-11-22T14:58:18.232Z"
       },
       "createdAt": "2026-11-22T13:24:55.535Z",
-      "updatedAt": 1798125118398,
+      "updatedAt": 1798125340999,
       "activityLog": [
         {
           "at": "2026-11-22T14:58:18.232Z",
